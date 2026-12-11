@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Katt</title>
+<meta name="description" content="Entrenamiento con refuerzo positivo para tu gato, con fuentes citadas.">
+<meta name="theme-color" content="#EAE6DF">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Katt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papel: #EAE6DF;
+  --hoja: #F7F5F1;
+  --tinta: #2B2620;
+  --tinta-2: #5E564C;
+  --linea: #D3CCC0;
+  --ambar: #D9A03A;
+  --ambar-osc: #7E520A;
+  --salvia: #4F6B49;
+  --stop: #9E3341;
+  --baja: #7A7064;
+  --f-cuerpo: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-disp: 'Bricolage Grotesque', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --ancho: 34rem;
+  --tabs: 4.25rem;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font: 400 1.0625rem/1.55 var(--f-cuerpo);
+  padding: env(safe-area-inset-top, 0) 0 calc(var(--tabs) + var(--safe-b) + 1.5rem);
+  -webkit-tap-highlight-color: transparent;
+}
+body.sin-tabs { padding-bottom: calc(var(--safe-b) + 1.5rem); }
+body.sin-tabs .tabs { display: none; }
+main { max-width: var(--ancho); margin: 0 auto; padding: 1.25rem 1.125rem 0; }
+a { color: var(--ambar-osc); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--ambar-osc); outline-offset: 2px; border-radius: 4px; }
+h1:focus { outline: none; }
+
+h1, h2, h3 { font-family: var(--f-disp); font-weight: 700; line-height: 1.1; letter-spacing: -.01em; margin: 0; }
+h1 { font-size: 2.25rem; font-variation-settings: 'wdth' 85, 'opsz' 72; margin: .25rem 0 .75rem; }
+h2 { font-size: 1.375rem; font-variation-settings: 'wdth' 90, 'opsz' 36; margin: 2rem 0 .625rem; }
+h3 { font-size: 1.125rem; font-variation-settings: 'opsz' 24; margin: 0 0 .5rem; }
+p { margin: 0 0 .75rem; }
+small { display: block; color: var(--tinta-2); font-size: .875rem; line-height: 1.4; }
+.lead { font-size: 1.125rem; color: var(--tinta-2); }
+.ayuda { font-size: .875rem; color: var(--tinta-2); margin: .375rem 0 0; }
+.nota { color: var(--tinta-2); border-left: 3px solid var(--linea); padding-left: .75rem; }
+.estado-dia { color: var(--tinta-2); }
+.volver { display: inline-block; font-size: .9375rem; margin-bottom: .25rem; text-decoration: none; }
+.volver::before { content: '‹ '; }
+.vacio { background: var(--hoja); border-radius: 14px; padding: 1.25rem; margin: 1rem 0; }
+.vacio p { color: var(--tinta-2); }
+.vacio-mini { color: var(--tinta-2); padding: 1rem 0; }
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3rem; padding: .625rem 1.125rem; border-radius: 12px;
+  border: 1.5px solid var(--linea); background: var(--hoja); color: var(--tinta);
+  font: 700 1rem/1.2 var(--f-cuerpo); text-decoration: none; cursor: pointer; text-align: center;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-prim { background: var(--tinta); color: var(--hoja); border-color: var(--tinta); }
+.btn-sec { background: var(--ambar); border-color: var(--ambar); color: var(--tinta); }
+.btn-suave { background: transparent; }
+.btn-peligro { background: var(--stop); border-color: var(--stop); color: #fff; }
+.btn-ancho { width: 100%; margin-top: .75rem; }
+.btn-link { background: none; border: 0; padding: .375rem 0; color: var(--ambar-osc); font: 700 .9375rem var(--f-cuerpo); cursor: pointer; text-decoration: underline; text-underline-offset: .18em; min-height: 2.25rem; }
+.btn-archivo { cursor: pointer; }
+.fila-btn { display: flex; flex-wrap: wrap; gap: .625rem; align-items: center; margin: 1rem 0; }
+.fila-btn.col { flex-direction: column; align-items: stretch; }
+.ico { background: none; border: 0; width: 2.5rem; height: 2.5rem; border-radius: 10px; font-size: 1.05rem; color: var(--tinta-2); cursor: pointer; }
+.ico:disabled { opacity: .3; }
+
+/* Etiquetas de evidencia */
+.ev { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; font-size: .8125rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; border: 1px solid currentColor; line-height: 1.3; }
+.ev i { display: inline-block; height: 7px; background: radial-gradient(circle at 3.5px 3.5px, currentColor 3px, transparent 3.6px) 0 0 / 10px 7px repeat-x; }
+.ev-alta { color: var(--salvia); } .ev-alta i { width: 27px; }
+.ev-media { color: var(--ambar-osc); } .ev-media i { width: 17px; }
+.ev-baja { color: var(--baja); } .ev-baja i { width: 7px; }
+.ev-controvertido { color: var(--stop); } .ev-controvertido i { width: 17px; background: radial-gradient(circle at 3.5px 3.5px, currentColor 3px, transparent 3.6px) 0 0 / 10px 7px no-repeat, radial-gradient(circle at 3.5px 3.5px, transparent 1.6px, currentColor 1.9px, currentColor 3px, transparent 3.6px) 10px 0 / 10px 7px no-repeat; }
+.aviso { border-radius: 12px; padding: .875rem 1rem; margin: 1rem 0; font-size: .9375rem; background: var(--hoja); border-left: 4px solid var(--baja); }
+.aviso-controvertido { border-left-color: var(--stop); }
+.aviso-media { border-left-color: var(--ambar); }
+.aviso-alta { border-left-color: var(--salvia); }
+.nota-caja { background: var(--hoja); border-radius: 16px; padding: 1.125rem 1.25rem; margin: 1.25rem 0; }
+.nota-caja p { margin: 0; }
+.fuentes-mini { font-size: .8125rem; color: var(--tinta-2); margin: .5rem 0 0; }
+.fuentes-mini a { color: var(--tinta-2); }
+
+/* Intro y onboarding */
+.intro { padding-top: 12vh; }
+.intro-logo { border-radius: 18px; display: block; }
+.marca { font-size: clamp(4.5rem, 24vw, 7rem); font-weight: 800; font-variation-settings: 'wdth' 75, 'opsz' 96; letter-spacing: -.035em; line-height: .9; margin: 1rem 0 .75rem; }
+.ob-pasos { display: flex; gap: .375rem; margin: .5rem 0 1.5rem; }
+.ob-pasos span { flex: 1; height: 4px; border-radius: 2px; background: var(--linea); }
+.ob-pasos span.on { background: var(--tinta); }
+.form { display: flex; flex-direction: column; gap: 1rem; }
+.form label:not(.opcion):not(.chip):not(.toggle):not(.seg label):not(.estrellas label) { display: flex; flex-direction: column; gap: .375rem; font-weight: 700; font-size: .9375rem; }
+input:not([type=radio]):not([type=checkbox]), select, textarea {
+  font: 400 1rem var(--f-cuerpo); color: var(--tinta); background: var(--hoja);
+  border: 1.5px solid var(--linea); border-radius: 10px; padding: .7rem .8rem; min-height: 3rem; width: 100%;
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--tinta); outline: none; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 700; font-size: .9375rem; margin-bottom: .5rem; padding: 0; }
+.opcion { display: flex; gap: .75rem; align-items: flex-start; padding: .875rem 1rem; border: 1.5px solid var(--linea); border-radius: 14px; background: var(--hoja); cursor: pointer; }
+.opcion:has(input:checked) { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
+.opcion input { margin-top: .3rem; accent-color: var(--tinta); width: 1.1rem; height: 1.1rem; }
+.opcion b { display: block; }
+.sel-fila { margin-top: .5rem; }
+.prio-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.prio { width: 100%; display: flex; align-items: center; gap: .75rem; padding: .75rem .875rem; border: 1.5px solid var(--linea); border-radius: 14px; background: var(--hoja); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.prio.on { border-color: var(--tinta); }
+.prio-n { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 1.5px dashed var(--linea); display: grid; place-items: center; font: 800 1rem var(--f-disp); }
+.prio.on .prio-n { background: var(--ambar); border: 0; }
+.prio-t { flex: 1; min-width: 0; }
+.prio-t b { display: block; }
+.prio-t .ev { margin-top: .375rem; }
+.seg { display: flex; flex-wrap: wrap; gap: .5rem; }
+.seg label { position: relative; flex: 1 1 0; min-width: 4.5rem; }
+.seg-wrap label { flex: 1 1 40%; }
+.seg input, .estrellas input, .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: flex; align-items: center; justify-content: center; min-height: 3rem; padding: .5rem .75rem; border: 1.5px solid var(--linea); border-radius: 12px; background: var(--hoja); font-weight: 700; text-align: center; }
+.seg input:checked + span { background: var(--tinta); color: var(--hoja); border-color: var(--tinta); }
+.seg input:focus-visible + span, .estrellas input:focus-visible + span, .chip input:focus-visible + span { outline: 3px solid var(--ambar-osc); outline-offset: 2px; }
+.horas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.horas input { width: auto; }
+.hora { display: inline-flex; align-items: center; }
+.toggle { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; cursor: pointer; }
+.toggle input { width: 1.2rem; height: 1.2rem; accent-color: var(--tinta); }
+
+/* Hoy */
+.cab-hoy { margin: .5rem 0 1.25rem; }
+.sem { margin: 0; font-family: var(--f-disp); font-size: 1.125rem; font-weight: 600; color: var(--tinta-2); }
+.nombre { font-size: clamp(3.5rem, 19vw, 5.75rem); font-weight: 800; font-variation-settings: 'wdth' 75, 'opsz' 96; letter-spacing: -.035em; line-height: .88; margin: .125rem 0 .875rem; overflow-wrap: anywhere; }
+.sesion-hoy { display: block; background: var(--ambar); color: var(--tinta); text-decoration: none; border-radius: 20px; padding: 1.25rem 1.375rem; margin: 1.25rem 0 .5rem; }
+.sesion-hoy span { display: block; font: 800 1.625rem/1.1 var(--f-disp); font-variation-settings: 'wdth' 85; }
+.sesion-hoy small { color: var(--tinta); opacity: .8; margin-top: .25rem; }
+.hecho-hoy { font-family: var(--f-disp); font-size: 1.25rem; font-weight: 700; color: var(--salvia); margin: 1.25rem 0; }
+.lista-ses { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--linea); }
+.ses { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .875rem 0; border-bottom: 1px solid var(--linea); }
+.ses.hecha b { color: var(--tinta-2); }
+.check { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--salvia); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+.ses .btn { min-height: 2.5rem; padding: .4rem .9rem; flex: none; }
+.descanso { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--hoja); border-radius: 14px; padding: .75rem 1rem; margin: 1rem 0; }
+.descanso p { margin: 0; }
+.atajo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1.5px solid var(--linea); border-radius: 14px; padding: .875rem 1rem; margin: 1.5rem 0 0; color: var(--tinta); text-decoration: none; font-weight: 700; }
+.atajo small { text-align: right; }
+.pie-aviso { margin-top: 2rem; font-size: .875rem; color: var(--tinta-2); }
+
+/* Ejercicios */
+.guias { display: flex; flex-direction: column; gap: .5rem; }
+.guia { display: block; padding: 1rem 1.125rem; border-radius: 16px; background: var(--hoja); color: var(--tinta); text-decoration: none; }
+.guia:first-child { background: var(--tinta); color: var(--hoja); }
+.guia:first-child small { color: #d9d2c7; }
+.guia b { font-family: var(--f-disp); font-size: 1.1875rem; }
+.obj-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.obj-card { display: flex; flex-direction: column; gap: .375rem; height: 100%; padding: .875rem; border: 1.5px solid var(--linea); border-radius: 14px; color: var(--tinta); text-decoration: none; }
+.obj-card b { font-family: var(--f-disp); font-size: 1.0625rem; line-height: 1.15; }
+.obj-card small { flex: 1; }
+.obj-card .ev { align-self: flex-start; }
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; margin-bottom: .75rem; }
+.filtros label { display: flex; flex-direction: column; gap: .25rem; font-size: .8125rem; font-weight: 700; color: var(--tinta-2); }
+.lista-ej { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--linea); }
+.ej { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--linea); color: var(--tinta); text-decoration: none; }
+.ej-t { min-width: 0; }
+
+/* Ficha */
+.ficha-meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.estado { font-size: .875rem; font-weight: 700; color: var(--tinta-2); }
+.estado-activo { color: var(--ambar-osc); }
+.estado-completado { color: var(--salvia); }
+.req { font-size: .9375rem; color: var(--tinta-2); }
+.req.ok b { color: var(--salvia); }
+.niveles { list-style: none; padding: 0; margin: 0; counter-reset: niv; }
+.niveles > li { counter-increment: niv; position: relative; padding: 0 0 1.5rem 2.75rem; border-left: 2px solid var(--linea); margin-left: 1rem; }
+.niveles > li:last-child { border-left-color: transparent; padding-bottom: .5rem; }
+.niveles > li::before { content: counter(niv); position: absolute; left: -1.0625rem; top: -.125rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--papel); border: 2px solid var(--linea); display: grid; place-items: center; font: 800 .9375rem var(--f-disp); }
+.niveles > li.superado::before { background: var(--salvia); border-color: var(--salvia); color: #fff; }
+.niveles > li.actual::before { background: var(--ambar); border-color: var(--ambar); }
+.niveles h3 { padding-top: .2rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.pasos { padding-left: 1.25rem; margin: 0 0 .5rem; }
+.pasos li { margin-bottom: .375rem; }
+.criterio { background: var(--hoja); border-radius: 10px; padding: .625rem .75rem; font-size: .9375rem; margin: .5rem 0 0; }
+.puntos { padding-left: 1.25rem; margin: 0; }
+.puntos li { margin-bottom: .375rem; }
+.stop-lista li::marker { color: var(--stop); }
+.biblio { list-style: none; padding: 0; margin: 0; }
+.biblio li { padding: .625rem 0; border-bottom: 1px solid var(--linea); }
+.biblio a { font-weight: 700; }
+.senales-lista { list-style: none; padding: 0; margin: 1rem 0; }
+.senales-lista li { padding: .75rem 0 .75rem 1rem; border-bottom: 1px solid var(--linea); border-left: 3px solid var(--stop); margin-bottom: .375rem; }
+.ev-lista { list-style: none; padding: 0; margin: 0; }
+.ev-lista li { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; padding: .625rem 0; border-bottom: 1px solid var(--linea); }
+
+/* Sesión */
+body.en-sesion { background: var(--ambar); }
+.sesion { min-height: calc(100vh - 3rem); min-height: calc(100dvh - 3rem); display: flex; flex-direction: column; }
+.ses-cab { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.ses-salir { color: var(--tinta); font-weight: 700; }
+.ses-obj { font-size: 1.875rem; margin: 1.5rem 0 .25rem; }
+.ses-nivel { color: var(--tinta); opacity: .8; }
+.seg-ses span { background: transparent; border-color: rgba(43, 38, 32, .35); }
+.reloj { font: 800 clamp(6rem, 34vw, 10rem)/1 var(--f-disp); font-variation-settings: 'wdth' 75, 'opsz' 96; font-variant-numeric: tabular-nums; letter-spacing: -.04em; text-align: center; margin: 1.5rem 0 .25rem; }
+.reloj.fin { color: var(--salvia); }
+.reloj-msg { text-align: center; font-weight: 700; min-height: 1.5em; }
+.ses-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
+.btn-ses { background: var(--tinta); color: var(--ambar); border-color: var(--tinta); min-height: 3.5rem; font-size: 1.125rem; }
+.btn-ses-sec { background: transparent; border-color: var(--tinta); color: var(--tinta); min-height: 3.5rem; }
+.btn-stop { margin-top: .75rem; width: 100%; min-height: 3.75rem; border: 0; border-radius: 14px; background: var(--stop); color: #fff; font: 800 1.25rem var(--f-disp); cursor: pointer; }
+.ses-pasos { margin-top: 1.25rem; background: rgba(247, 245, 241, .55); border-radius: 14px; padding: .75rem 1rem; }
+.ses-pasos summary { font-weight: 700; cursor: pointer; }
+.ses-pasos ol { padding-left: 1.25rem; }
+
+/* Hoja (diálogo) */
+.hoja { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: var(--ancho); max-height: 92vh; max-height: 92dvh; border-radius: 22px 22px 0 0; background: var(--papel); color: var(--tinta); }
+.hoja::backdrop { background: rgba(43, 38, 32, .45); }
+.hoja[open] { animation: subir .22s ease-out; }
+@keyframes subir { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+#hojaCont { padding: 1.5rem 1.25rem calc(1.5rem + var(--safe-b)); position: relative; }
+#hojaCont h2 { margin-top: 0; padding-right: 2.5rem; }
+.hoja-cerrar { position: absolute; top: .875rem; right: .875rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 0; background: var(--hoja); color: var(--tinta); font-size: 1rem; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { position: relative; }
+.chip span { display: inline-block; padding: .45rem .75rem; border-radius: 999px; border: 1.5px solid var(--linea); background: var(--hoja); font-size: .875rem; line-height: 1.3; }
+.chip input:checked + span { background: var(--tinta); color: var(--hoja); border-color: var(--tinta); }
+.chip-stop input:checked + span { background: var(--stop); border-color: var(--stop); color: #fff; }
+.estrellas { display: flex; gap: .4rem; }
+.estrellas label { position: relative; flex: 1; }
+.estrellas span { display: grid; place-items: center; height: 3rem; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--hoja); font: 800 1.125rem var(--f-disp); }
+.estrellas input:checked + span { background: var(--ambar); border-color: var(--ambar); }
+
+/* Diario */
+h2.dia { font-size: 1.0625rem; margin: 1.5rem 0 .5rem; font-variation-settings: 'opsz' 24; }
+h2.dia::first-letter { text-transform: uppercase; }
+.entradas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.entrada { background: var(--hoja); border-radius: 14px; padding: .875rem 1rem; }
+.entrada-cab { display: flex; justify-content: space-between; gap: 1rem; }
+.val { color: var(--ambar); letter-spacing: .1em; white-space: nowrap; }
+.val-off { color: var(--linea); }
+.meta-e { font-size: .875rem; margin: .375rem 0 0; }
+.stop-txt { color: var(--stop); }
+.notas-e { font-size: .9375rem; margin: .375rem 0 0; white-space: pre-wrap; }
+.acc-e { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: .25rem; }
+.descanso-e { display: flex; justify-content: space-between; align-items: center; background: transparent; border: 1.5px dashed var(--linea); }
+
+/* Progreso */
+.prog-lista { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--linea); }
+.prog { border-bottom: 1px solid var(--linea); }
+.prog summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .875rem 0; cursor: pointer; }
+.prog summary::-webkit-details-marker { display: none; }
+.prog-t { min-width: 0; }
+.prog-t b { display: block; }
+.barra { display: flex; gap: 3px; flex: none; }
+.barra i { width: 10px; height: 18px; border-radius: 3px; background: var(--linea); }
+.barra i.on { background: var(--salvia); }
+.barra i.cur { background: var(--ambar); }
+.hitos { list-style: none; padding: 0 0 .5rem; margin: 0; }
+.hitos li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .375rem 0 .375rem 1.5rem; position: relative; font-size: .9375rem; color: var(--tinta-2); }
+.hitos li::before { content: ''; position: absolute; left: .25rem; top: 50%; width: .625rem; height: .625rem; margin-top: -.3125rem; border-radius: 50%; border: 2px solid var(--linea); }
+.hitos li.on { color: var(--tinta); }
+.hitos li.on::before { background: var(--salvia); border-color: var(--salvia); }
+.hitos input { width: auto; max-width: 9.5rem; flex: none; min-height: 2.25rem; padding: .25rem .5rem; font-size: .875rem; }
+.refs { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-direction: column; gap: .5rem; }
+.ref { background: var(--hoja); border-radius: 14px; padding: .875rem 1rem; display: grid; grid-template-columns: 1fr auto; gap: .5rem .75rem; align-items: start; }
+.ref .acc-e { grid-column: 1 / -1; }
+.refval { width: auto; min-height: 2.5rem; padding: .375rem .5rem; font-weight: 700; font-size: .875rem; }
+.refval-funciona { color: var(--salvia); }
+.refval-no-funciona { color: var(--stop); }
+
+/* Más y compra */
+.mas-lista { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--linea); }
+.mas-it { display: block; padding: 1rem 0; border-bottom: 1px solid var(--linea); color: var(--tinta); text-decoration: none; }
+.mas-it b { font-family: var(--f-disp); font-size: 1.1875rem; }
+.cat { margin-top: 1rem; }
+.cat summary { display: flex; justify-content: space-between; align-items: baseline; padding: .5rem 0; cursor: pointer; font-family: var(--f-disp); font-size: 1.25rem; border-bottom: 2px solid var(--tinta); }
+.cat summary small { font-family: var(--f-cuerpo); }
+.compra { list-style: none; padding: 0; margin: 0; }
+.compra li { display: flex; align-items: center; gap: .25rem; padding: .5rem 0; border-bottom: 1px solid var(--linea); background: var(--papel); }
+.compra li.arrastrando { background: var(--hoja); box-shadow: 0 6px 18px rgba(43, 38, 32, .18); border-radius: 10px; position: relative; z-index: 2; }
+.asa { touch-action: none; background: none; border: 0; width: 2rem; height: 2.75rem; color: var(--tinta-2); font-size: 1.1rem; cursor: grab; flex: none; }
+.item { flex: 1; display: flex; gap: .625rem; align-items: flex-start; cursor: pointer; min-width: 0; }
+.item input { width: 1.375rem; height: 1.375rem; accent-color: var(--salvia); margin-top: .1rem; flex: none; }
+.item b { font-weight: 700; }
+.comprado .item b { text-decoration: line-through; color: var(--tinta-2); font-weight: 400; }
+.item-acc { display: flex; flex: none; }
+.item-acc .ico { width: 1.875rem; }
+.btn-fuente { font-size: .8125rem; min-height: 1.75rem; padding: .125rem 0; font-weight: 400; color: var(--tinta-2); }
+.item label { cursor: pointer; }
+
+/* Barra de pestañas */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: rgba(234, 230, 223, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--linea); padding-bottom: var(--safe-b);
+}
+.tabs ul { list-style: none; margin: 0 auto; padding: 0; max-width: var(--ancho); display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tabs); }
+.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 100%; color: var(--tinta-2); text-decoration: none; font-size: .75rem; font-weight: 700; }
+.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabs a[aria-current=page] { color: var(--tinta); }
+.tabs a[aria-current=page] svg { stroke-width: 2.4; }
+.tabs a[aria-current=page] span { box-shadow: inset 0 -3px 0 var(--ambar); }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabs) + var(--safe-b) + .75rem); transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; z-index: 20; background: var(--tinta); color: var(--hoja); padding: .75rem 1rem; border-radius: 12px; width: min(92vw, 30rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; transition: opacity .2s, transform .2s; font-size: .9375rem; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast .btn-link { color: var(--ambar); }
+body.sin-tabs .toast { bottom: calc(var(--safe-b) + 1rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (min-width: 40rem) {
+  main { padding-top: 2.5rem; }
+}
+</style>
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+
+<nav class="tabs" aria-label="Secciones">
+  <ul>
+    <li><a href="#/hoy" data-tab="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Hoy</span></a></li>
+    <li><a href="#/ejercicios" data-tab="ejercicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg><span>Ejercicios</span></a></li>
+    <li><a href="#/diario" data-tab="diario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Diario</span></a></li>
+    <li><a href="#/progreso" data-tab="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V14M10 20V9M16 20V12M22 20H2M20 20V5"/></svg><span>Progreso</span></a></li>
+    <li><a href="#/mas" data-tab="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Más</span></a></li>
+  </ul>
+</nav>
+
+<dialog id="hoja" class="hoja" aria-label="Detalle"><div id="hojaCont"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   CONTENIDO — todo procede de las fuentes de FUENTES.
+   Parafraseado; cada nivel cita sus fuentes.
+   ============================================================ */
+
+const FUENTES = {
+  aafp: { t: '2022 AAFP/ISFM Cat Friendly Veterinary Interaction Guidelines: Approach and Handling Techniques', o: 'Rodan et al., J Feline Med Surg 24(11):1093–1132', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10845437/', tipo: 'guia' },
+  aafpenv: { t: '2022 ISFM/AAFP Cat Friendly Veterinary Environment Guidelines', o: 'ISFM/AAFP, J Feline Med Surg', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10845436/', tipo: 'guia' },
+  aafpclaw: { t: 'Claw Friendly Educational Toolkit', o: 'AAFP', u: 'https://catvets.com/claw-friendly-toolkit', tipo: 'guia' },
+  aafpintro: { t: 'Step-by-Step Guide: How to Introduce a New Cat to Other Cats in Your Home', o: 'AAFP', u: 'https://catvets.com/wp-content/uploads/2024/07/Step-by-Step-Guide-How-to-Introduce-a-New-Cat-to-Other-Cats-in-Your-Home.pdf', tipo: 'guia' },
+  kogan: { t: 'Assessment of Clicker Training for Shelter Cats', o: 'Kogan, Kolus y Schoenfeld-Tacher (2017), Animals 7(10):73', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5664032/', tipo: 'estudio' },
+  pratsch: { t: 'Carrier training cats reduces stress on transport to a veterinary practice', o: 'Pratsch et al. (2018), Appl Anim Behav Sci 206:64–74', u: 'https://www.semanticscholar.org/paper/Carrier-training-cats-reduces-stress-on-transport-a-Pratsch-Mohr/b0b0cc8a31d339ec95e5907dabceeefd2b0d4ce2', tipo: 'estudio' },
+  tateo: { t: 'Factors influencing the welfare of cats during transport and veterinary visits', o: 'Tateo et al. (2021), Italian Journal of Animal Science 20(1):46–58', u: 'https://www.tandfonline.com/doi/full/10.1080/1828051X.2020.1870175', tipo: 'estudio' },
+  elford: { t: 'Walking cats on a lead: owner perspectives', o: 'Elford, Cooke y Ventura (2025), Animal Welfare 34:e56', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12451394/', tipo: 'estudio' },
+  cpname: { t: 'How to train your cat to know and respond to their name', o: 'Cats Protection', u: 'https://www.cats.org.uk/cats-blog/how-to-train-your-cat-respond-to-name', tipo: 'ong' },
+  cpclick: { t: 'How to clicker train a cat', o: 'Cats Protection', u: 'https://www.cats.org.uk/cats-blog/tips-for-clicker-training-cat', tipo: 'ong' },
+  cpharness: { t: 'Should I walk my cat on a harness and lead?', o: 'Cats Protection', u: 'https://www.cats.org.uk/cats-blog/should-i-walk-my-cat-on-a-harness-and-lead', tipo: 'ong' },
+  cpkitten: { t: 'Bringing a new kitten home', o: 'Cats Protection', u: 'https://www.cats.org.uk/help-and-advice/pregnancy-and-kitten-care/bringing-a-new-kitten-home', tipo: 'ong' },
+  bluecross: { t: 'Walking a cat', o: 'Blue Cross (Reino Unido)', u: 'https://www.bluecross.org.uk/advice/cat/wellbeing-and-care/walking-a-cat', tipo: 'ong' },
+  bluecrossie: { t: 'Walking a cat on a lead: is it a good idea?', o: 'Blue Cross (Irlanda)', u: 'https://bluecross.ie/pet-advice/walking-a-cat-on-a-lead-is-it-a-good-idea/', tipo: 'ong' },
+  pdsa: { t: 'Walking a cat on a lead – is it a good idea?', o: 'PDSA', u: 'https://www.pdsa.org.uk/what-we-do/blog/walking-a-cat-on-a-lead-is-it-a-good-idea', tipo: 'ong' },
+  pdsakit: { t: 'Kitten checklist', o: 'PDSA', u: 'https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/kittens-cats/kitten-checklist', tipo: 'ong' },
+  mayhew: { t: 'How to carrier train your cat', o: 'The Mayhew', u: 'https://advice.themayhew.org/en/pet-ownership/how-to-carrier-train-your-cat', tipo: 'ong' },
+  icatvet: { t: 'Taking your cat to the veterinary clinic: a guide for cat carers', o: 'International Cat Care', u: 'https://icatcare.org/resources/cat-carer-guide-taking-your-cat-to-the-veterinary-clinic-.pdf', tipo: 'ong' },
+  icatcats: { t: 'Introducing cats', o: 'International Cat Care', u: 'https://icatcare.org/articles/introducing-cats', tipo: 'ong' },
+  icatdogs: { t: 'Introducing cats and dogs', o: 'International Cat Care', u: 'https://icatcare.org/articles/introducing-cats-and-dogs', tipo: 'ong' },
+  icatlitter: { t: 'Choosing a litter tray for your cat', o: 'International Cat Care', u: 'https://icatcare.org/articles/choosing-a-litter-tray-for-your-cat', tipo: 'ong' },
+  battersea: { t: 'Cat friendly toileting facilities', o: 'Battersea', u: 'https://www.battersea.org.uk/pet-advice/cat-advice/cat-friendly-toileting-facilities', tipo: 'ong' },
+  rspcansw: { t: 'Harness training your cat', o: 'RSPCA NSW', u: 'https://www.rspcansw.org.au/animal-care-information/harness-training-your-cat-2/', tipo: 'protectora' },
+  rspcaau: { t: 'How can I train my pet cat at home?', o: 'RSPCA Australia', u: 'https://kb.rspca.org.au/categories/companion-animals/cats/behaviour/how-can-i-train-my-pet-cat-rodent-or-rabbit-at-home', tipo: 'protectora' },
+  rspcasl: { t: 'Cats taking the lead', o: 'RSPCA South London', u: 'https://rspcasouthlondon.org.uk/2024/08/22/cats-taking-the-lead/', tipo: 'protectora' },
+  ontclick: { t: 'Clicker training your cat', o: 'Ontario SPCA', u: 'https://ontariospca.ca/blog/clicker-training-your-cat/', tipo: 'protectora' },
+  ontleash: { t: 'How to teach your cat to walk on a leash', o: 'Ontario SPCA', u: 'https://ontariospca.ca/blog/how-to-teach-your-cat-to-walk-on-a-leash/', tipo: 'protectora' },
+  sfspca: { t: 'Leash training (cats)', o: 'San Francisco SPCA', u: 'https://www.sfspca.org/wp-content/uploads/2023/02/cat_leash-training.pdf', tipo: 'protectora' },
+  ebspca: { t: 'Harness training for your cat', o: 'East Bay SPCA', u: 'https://eastbayspca.org/wp-content/uploads/2023/12/Harness-Training-for-Your-Cat_pdf.pdf', tipo: 'protectora' },
+  toronto: { t: 'How to train your cat to wear a harness', o: 'Toronto Humane Society', u: 'https://www.torontohumanesociety.com/harness-train-cat/', tipo: 'protectora' },
+  wihcarrier: { t: 'Teach your cat to love the carrier', o: 'Wisconsin Humane Society', u: 'https://www.wihumane.org/behavior/ask-the-experts/cat-behavior/teach-your-cat-to-love-the-carrier', tipo: 'protectora' },
+  wihleash: { t: 'Leash training your cat', o: 'Wisconsin Humane Society', u: 'https://www.wihumane.org/resource/leash-training-your-cat/', tipo: 'protectora' },
+  anticruelty: { t: 'Leash training your cat', o: 'The Anti-Cruelty Society', u: 'https://anticruelty.org/pet-library/leash-training-your-cat', tipo: 'protectora' },
+  phs: { t: 'Catios and leash training your cat', o: 'Peninsula Humane Society & SPCA', u: 'https://phs-spca.org/catios-and-leash-training-your-cat/', tipo: 'protectora' },
+  bestnoise: { t: 'How do I help my cat who’s afraid of noises?', o: 'Best Friends Animal Society', u: 'https://bestfriends.org/pet-care-resources/how-do-i-help-my-cat-whos-afraid-noises', tipo: 'protectora' },
+  humaneco: { t: 'Cat clicker training', o: 'Humane Colorado', u: 'https://humanecolorado.org/resources/cat-clicker-training/', tipo: 'protectora' },
+  ourcomp: { t: 'Train your cat to like his carrier', o: 'Our Companions Animal Rescue', u: 'https://www.ourcompanions.org/train-your-cat-to-like-his-carrier/', tipo: 'protectora' },
+  osu: { t: 'Bringing cats indoors', o: 'Indoor Pet Initiative, Ohio State University', u: 'https://indoorpet.osu.edu/cats/feline-life-stressors/bringing-cats-indoors', tipo: 'universidad' },
+  tamu: { t: 'When you should — and shouldn’t — give your cat a bath', o: 'Texas A&M College of Veterinary Medicine (Pet Talk)', u: 'https://vetmed.tamu.edu/news/pet-talk/cat-baths/', tipo: 'universidad' },
+  vin: { t: 'Teaching your cat to love their carrier', o: 'VIN Veterinary Partner', u: 'https://veterinarypartner.vin.com/doc/?id=10282561&pid=19239', tipo: 'divulgacion' },
+  catpaws: { t: 'Cat Pawsitive: Teach your cat to high-five (and more!)', o: 'The Jackson Galaxy Project (PDF alojado por Maui Humane Society)', u: 'https://www.mauihumanesociety.org/wp-content/uploads/2021/02/Cat-Pawsitive-Training-At-Home.pdf', tipo: 'divulgacion' },
+  petmddog: { t: 'How to introduce a cat to a dog', o: 'PetMD', u: 'https://www.petmd.com/cat/general-health/how-to-introduce-cat-to-dog', tipo: 'divulgacion' },
+  kittycatgo: { t: 'How to get a cat in a carrier and travel in the car', o: 'KittyCatGO', u: 'https://kittycatgo.com/how-to-get-a-cat-in-a-carrier-and-travel-in-the-car/', tipo: 'divulgacion' },
+  chewy: { t: 'Why cats hate water (revisado por Hannah Hart, DVM)', o: 'Chewy', u: 'https://www.chewy.com/education/cat/training-and-behavior/why-cats-hate-water', tipo: 'comercial' },
+  vsbath: { t: 'Why does my cat hate to take baths?', o: 'Vetstreet', u: 'https://www.vetstreet.com/our-pet-experts/why-does-my-cat-hate-to-take-baths', tipo: 'divulgacion' },
+  vsstay: { t: 'How to teach your cat to stay', o: 'Vetstreet', u: 'https://vetstreet.com/?p=2844', tipo: 'divulgacion' },
+  catsstay: { t: 'How to teach your cat to stay on cue', o: 'Cats.com', u: 'https://cats.com/?p=122912', tipo: 'divulgacion' },
+  obshoulder: { t: 'Turn your cat into a shoulder cat', o: 'OutdoorBengal (vende material de entrenamiento)', u: 'https://www.outdoorbengal.com/blogs/clicker-training-cats/shoulder-cat', tipo: 'comercial' },
+  bcshoulder: { t: 'Teach your cat to jump onto your shoulder', o: 'B+C Guides', u: 'https://guides.brit.co/guides/teach-your-cat-to-jump-onto-your-shoulder', tipo: 'divulgacion' },
+  jordbruk: { t: 'Föra ut katter från Sverige', o: 'Jordbruksverket', u: 'https://jordbruksverket.se/djur/hundar-katter-och-smadjur/katter/resor-och-handel-med-katter-mellan-lander/fora-ut-katter-fran-sverige', tipo: 'oficial' },
+  eu: { t: 'Viajar con mascotas en la UE', o: 'Comisión Europea', u: 'https://commission.europa.eu/news-and-media/news/travelling-your-pets-europe-2025-08-06_sv', tipo: 'oficial' }
+};
+
+const TIPOS_FUENTE = {
+  guia: 'Guías veterinarias', estudio: 'Estudios revisados por pares', oficial: 'Organismos oficiales',
+  universidad: 'Universidades', ong: 'ONG de bienestar animal', protectora: 'Protectoras',
+  divulgacion: 'Divulgación', comercial: 'Webs comerciales'
+};
+
+const EVID = {
+  alta: { t: 'Evidencia alta', d: 'Guía veterinaria o estudios, y varias organizaciones coinciden.' },
+  media: { t: 'Evidencia media', d: 'Varias protectoras u ONG coinciden, pero no hay estudios específicos.' },
+  controvertido: { t: 'Controvertido', d: 'Las organizaciones de referencia no se ponen de acuerdo.' },
+  baja: { t: 'Evidencia baja', d: 'Sin guía veterinaria; basado en experiencia de adiestradores.' }
+};
+
+/* Señales de estrés: motivo para parar la sesión y volver un paso atrás. */
+const SENALES = [
+  { id: 'esconde', t: 'Se esconde o intenta irse', f: ['aafp'] },
+  { id: 'orejas', t: 'Orejas giradas a los lados o pegadas hacia atrás', f: ['aafp', 'petmddog'] },
+  { id: 'pupilas', t: 'Pupilas dilatadas', f: ['petmddog'] },
+  { id: 'cola', t: 'La cola bate o da latigazos', f: ['petmddog'] },
+  { id: 'congela', t: 'Se agacha o se queda congelado', f: ['petmddog'] },
+  { id: 'inhibe', t: 'Ojos medio cerrados y muy quieto: parece “fácil”, pero se está protegiendo', f: ['aafp'] },
+  { id: 'bigotes', t: 'Bigotes muy abiertos y desplegados', f: ['aafp'] },
+  { id: 'bufa', t: 'Bufa, gruñe, lanza un zarpazo o muerde', f: ['aafp', 'icatcats'] },
+  { id: 'nocome', t: 'Deja de aceptar los premios', f: ['vin'] },
+  { id: 'jadea', t: 'Jadea', f: ['pratsch'] },
+  { id: 'mareo', t: 'En viaje: se lame los labios, babea o vomita (puede ser mareo)', f: ['aafp'] }
+];
+
+const REGLA_STOP = { t: 'Si ves cualquiera de estas señales, termina la sesión y vuelve un paso atrás.', f: ['icatdogs', 'cpharness', 'wihcarrier'] };
+
+/* Objetivos. requisitos: [{id, nivel}] → nivelActual ≥ nivel, o {id, completo:true}. */
+const OBJ = [
+  {
+    id: 'transportin', t: 'Entrar al transportín', corto: 'Que entre por decisión propia', ev: 'alta',
+    nota: 'Un ensayo controlado (Pratsch et al., 2018) entrenó a los gatos en 28 sesiones a lo largo de 6 semanas: después viajaban en coche con menos estrés y la exploración veterinaria fue más corta. Ninguna organización fija un número de sesiones.',
+    niveles: [
+      { t: 'El transportín como un mueble más', pasos: ['Deja el transportín abierto (o sin puerta) en una zona donde tu gato ya pasa tiempo, con una manta que huela a él.', 'Deja que lo ignore o lo explore cuando quiera. No le empujes a entrar.', 'Puede tardar días o semanas en mostrarse indiferente: es normal.'], criterio: 'Pasa cerca, lo huele o se tumba al lado sin tensión.', f: ['wihcarrier', 'aafp'] },
+      { t: 'Premios cerca y dentro', pasos: ['Deja premios junto al transportín, después en la entrada y después dentro.', 'Cuando entre con soltura, sírvele alguna comida dentro, todavía sin puerta.'], criterio: 'Come dentro con normalidad.', f: ['wihcarrier', 'vin'] },
+      { t: 'Moldeado con marcador', pasos: ['Marca y premia cada aproximación: acercarse, asomarse, meter la cabeza, entrar entero.', 'Al principio puedes dar el premio fuera del transportín.'], criterio: 'Entra él solo sin dudar.', f: ['vin', 'mayhew'] },
+      { t: 'Señal para entrar', pasos: ['Di una palabra (por ejemplo “casita”) justo cuando entra.', 'Después pruébala cuando el gato esté a cierta distancia del transportín.'], criterio: 'Va al transportín al oír la señal.', f: ['vin'] },
+      { t: 'Puerta cerrada', pasos: ['Vuelve a poner la puerta.', 'Ciérrala unos segundos mientras come dentro y ábrela.', 'Alarga el tiempo poco a poco.'], criterio: 'Sigue comiendo tranquilo con la puerta cerrada.', f: ['wihcarrier'] },
+      { t: 'Levantar y llevar', pasos: ['Levanta el transportín unos centímetros y bájalo.', 'Luego levántalo del todo y, más adelante, da unos pasos por casa.'], criterio: 'Acepta premios mientras lo llevas.', f: ['vin'] }
+    ],
+    errores: ['Sacar el transportín solo para ir al veterinario: lo asocia a algo malo.', 'Usar premios de poco valor. Reserva sus favoritos para esto.', 'Meterle a la fuerza, o inclinar el transportín para sacarle.'],
+    siFalla: 'Vuelve al nivel anterior. Si no come, no está preparado: aumenta la distancia o vuelve al principio. Para un gato con mala experiencia previa, la guía AAFP/ISFM describe empezar solo con la mitad inferior del transportín y una manta conocida.',
+    fuentes: ['pratsch', 'vin', 'wihcarrier', 'mayhew', 'icatvet', 'aafp']
+  },
+  {
+    id: 'coche', t: 'Viajar en coche', corto: 'Trayectos tranquilos en el transportín', ev: 'alta',
+    requisitos: [{ id: 'transportin', nivel: 5 }],
+    nota: 'Colocación recomendada: transportín tapado y estable, en el suelo detrás de los asientos delanteros. Ayuno de 2–3 h antes de viajar. Si hay mareo, el veterinario puede pautar medicación (guía AAFP/ISFM). En el estudio de Tateo et al. (2021), los gatos poco acostumbrados al coche mostraban más señales de miedo.',
+    niveles: [
+      { t: 'Transportín en el coche parado', pasos: ['Con el coche parado, coloca el transportín con un premio o una alfombrilla para lamer dentro.'], criterio: 'Come dentro del transportín, en el coche.', f: ['vin'] },
+      { t: 'Motor en marcha', pasos: ['Arranca el motor sin moverte y sigue dando premios.'], criterio: 'Sigue comiendo con el motor en marcha.', f: ['ourcomp'] },
+      { t: 'Trayectos muy cortos', pasos: ['Da una vuelta a la manzana y vuelve a casa.', 'Alarga solo si tolera bien la experiencia.'], criterio: 'Tolera bien el trayecto y acepta premios. Como referencia, Pratsch et al. evaluaron trayectos de 10 minutos.', f: ['ourcomp', 'vin', 'pratsch'] },
+      { t: 'Destinos variados', pasos: ['Varía los destinos para que el coche no signifique solo veterinario.'], criterio: 'Viaja tranquilo y come en el coche.', f: ['kittycatgo', 'vin'] }
+    ],
+    errores: ['Usar el coche solo para ir al veterinario.', 'Dejar el transportín suelto en un asiento.'],
+    stopExtra: ['jadea', 'mareo'],
+    siFalla: 'Vuelve al coche parado. Si se lame los labios, babea o vomita, puede ser mareo y no miedo: consulta con tu veterinario.',
+    fuentes: ['pratsch', 'tateo', 'vin', 'ourcomp', 'aafp', 'kittycatgo']
+  },
+  {
+    id: 'manejo', t: 'Tolerar manipulación', corto: 'Uñas, orejas, boca y patas, con su permiso', ev: 'alta',
+    nota: 'Evidencia alta para el principio (consenso veterinario y estudios sobre sujeción). Los protocolos concretos por zona son de evidencia media: la guía da ejemplos, no un paso a paso por zona.',
+    niveles: [
+      { t: 'Zonas que le gustan', pasos: ['Acaricia cabeza y cuello, en el sentido del pelo, desde un lado y a su altura.', 'Invítale con la mano y deja que sea él quien se acerque: las interacciones duran más así.'], criterio: 'Busca el contacto y se queda relajado.', f: ['aafp'] },
+      { t: 'Toques breves', pasos: ['Toca brevemente una zona nueva, premia y retira la mano.', 'Alarga el contacto poco a poco.', 'Deja patas, vientre y la zona antes de la cola para el final: a la mayoría de gatos les gustan menos.'], criterio: 'Acepta toques cortos en patas, orejas y boca sin apartarse.', f: ['aafp'] },
+      { t: 'Herramientas', pasos: ['Acostúmbrale al sonido del cortaúñas partiendo espaguetis secos cerca de él mientras le premias.', 'Acerca el cepillo o el cortaúñas sin usarlos, y premia.'], criterio: 'Sigue relajado con las herramientas cerca.', f: ['aafp', 'aafpclaw'] },
+      { t: 'Conductas a señal', pasos: ['Enseña posturas pasivas (quedarse quieto) y conductas activas (ofrecer la pata, levantar la cabeza, subirse a la báscula).', 'Ponlas bajo señal.', 'Deja que elija si se sienta, se queda de pie o se tumba.'], criterio: 'Un gato relajado que acepta la postura. La guía no da criterios numéricos.', f: ['aafp'] },
+      { t: 'Cuidado real, poco a poco', pasos: ['Aplica el cuidado en pequeñas dosis: una uña, una mirada a una oreja.', 'Para las uñas, sigue el Claw Friendly Toolkit de la AAFP.'], criterio: 'Las fuentes no dan un criterio numérico: avanza mientras siga relajado.', f: ['aafp', 'aafpclaw'] }
+    ],
+    errores: ['Sujetarle con fuerza o cogerle del pellejo: los gatos responden peor y el efecto puede acumularse (Moody et al., 2020, citado en la guía AAFP/ISFM).', 'Ofrecer el premio con la mano si esa mano le da miedo: déjalo en el suelo para que elija.', 'Intentarlo en casa con un gato que ya muestra angustia sin la ayuda de un especialista.'],
+    siFalla: 'Vuelve a las zonas que le gustan y acorta los toques. Si la angustia es habitual, busca un etólogo o especialista en conducta felina.',
+    fuentes: ['aafp', 'aafpclaw']
+  },
+  {
+    id: 'veterinario', t: 'Visita al veterinario', corto: 'Preparar la visita en casa y en la clínica', ev: 'alta',
+    requisitos: [{ id: 'transportin', nivel: 3 }],
+    nota: 'La guía AAFP/ISFM llama al entrenamiento con refuerzo positivo antes de la visita el “gold standard”. En el ensayo de Pratsch et al., los gatos entrenados tuvieron exploraciones más cortas.',
+    niveles: [
+      { t: 'Mini-exámenes en casa', pasos: ['Practica lo aprendido en “Tolerar manipulación” como si fuera una revisión breve.', 'Siempre con premio y dejándole retirarse.'], criterio: 'Acepta una revisión corta y relajada.', f: ['aafp'] },
+      { t: 'Preparar la visita', pasos: ['Transportín entrenado, sus premios favoritos y algo con su olor (su manta).', 'Si puedes, elige una clínica con certificación Cat Friendly.'], criterio: 'Lo tienes todo listo y el transportín no le asusta.', f: ['aafp', 'aafpenv', 'icatvet'] },
+      { t: 'En la clínica', pasos: ['Del coche directo a la consulta, con el transportín tapado.', 'Deja que salga solo, con premios colocados en la entrada.', 'Si no sale, pide que retiren la parte de arriba y le exploren en la mitad inferior.', 'Mantas o toallas para que pueda esconderse, y que él elija postura y sitio.'], criterio: 'Acepta premios en la consulta.', f: ['aafp', 'pratsch'] }
+    ],
+    errores: ['Forzarle a salir metiendo la mano o inclinando el transportín.', 'Sujetarle con fuerza.'],
+    siFalla: 'La guía recomienda reprogramar la visita antes que forzar. Si la ansiedad es alta, el veterinario puede pautar medicación previa.',
+    fuentes: ['aafp', 'aafpenv', 'icatvet', 'pratsch']
+  },
+  {
+    id: 'ruidos', t: 'Tolerar ruidos', corto: 'Aspiradora, tráfico, maletas', ev: 'media',
+    nota: 'El protocolo de Best Friends es genérico (“un sonido cada vez”). Aplicarlo a maletas rodando o tráfico es una extrapolación directa del método: no hay fuente específica para esos sonidos.',
+    niveles: [
+      { t: 'Refugios y gestión', pasos: ['Prepara refugios: estantes, rascador alto, transportín abierto, un armario.', 'Antes de aspirar, lleva al gato a su habitación segura. Una manta en la puerta amortigua el ruido.'], criterio: 'Tiene sitios seguros y los usa.', f: ['bestnoise'] },
+      { t: 'El objeto apagado', pasos: ['Si solo ver la aspiradora (o la maleta) ya le asusta, dale premios cerca del objeto apagado.'], criterio: 'Come tranquilo junto al objeto apagado.', f: ['bestnoise'] },
+      { t: 'Sonido bajo o lejano', pasos: ['Busca el volumen o la distancia en que está completamente tranquilo: una manta encima del aparato, otra habitación o una grabación.', 'Primero el sonido, después un premio extra (comida húmeda, juego o caricias). Nunca al revés.', 'Un sonido cada vez.'], criterio: 'Sigue tranquilo y come con el sonido a ese nivel.', f: ['bestnoise'] },
+      { t: 'Subir poco a poco', pasos: ['Aumenta la intensidad en pasos pequeños, a lo largo de muchas sesiones.', 'Varias sesiones cortas al día.'], criterio: 'Come o juega con el sonido a volumen normal.', f: ['bestnoise'] },
+      { t: 'Generalizar', pasos: ['Repite el proceso en otros sitios y situaciones.'], criterio: 'Sigue tranquilo en contextos nuevos.', f: ['bestnoise'] }
+    ],
+    errores: ['Exponerle de golpe al ruido fuerte “para que se acostumbre”: las fuentes piden trabajar siempre por debajo del umbral.', 'Dar el premio antes del sonido.'],
+    siFalla: 'Vuelve a la distancia o al volumen en que estaba tranquilo y haz incrementos más pequeños. El progreso puede ser lento; en algunos casos el veterinario puede valorar medicación.',
+    fuentes: ['bestnoise']
+  },
+  {
+    id: 'recall', t: 'Venir cuando lo llamo', corto: 'Su nombre y una señal para venir', ev: 'media',
+    aviso: 'La fiabilidad de la llamada en el exterior no está documentada. No la uses como medida de seguridad fuera de casa.',
+    niveles: [
+      { t: 'Responder a su nombre', pasos: ['En una habitación tranquila y con premios, di su nombre y premia cuando te mire.', 'Si aparta la mirada, repite.', 'Al principio, no uses su nombre fuera de las sesiones.'], criterio: 'Te mira al oír su nombre.', f: ['cpname'] },
+      { t: 'Mirarte o acercarse', pasos: ['Con el marcador ya cargado, marca y premia cada vez que te mira o se acerca.'], criterio: 'Se acerca a ti con frecuencia durante la sesión.', f: ['ontclick'] },
+      { t: 'Nombre y “ven”', pasos: ['Añade su nombre y “ven” en tono amable.', 'Premia primero que gire la cabeza, luego unos pasos, y al final que llegue hasta ti.'], criterio: 'Llega hasta ti al oír la señal.', f: ['ontclick'] },
+      { t: 'Más distancia', pasos: ['Aumenta la distancia poco a poco.', 'Usa una señal corta y siempre igual.'], criterio: 'Viene desde otra habitación.', f: ['rspcaau'] }
+    ],
+    errores: ['Aumentar la distancia demasiado rápido.', 'Llamarle para algo que no le gusta. Es un consejo de buena práctica, sin fuente sólida.'],
+    siFalla: 'Vuelve a una distancia más corta o a una habitación sin distracciones.',
+    fuentes: ['cpname', 'ontclick', 'rspcaau']
+  },
+  {
+    id: 'trucos', t: 'Trucos básicos', corto: 'Target, dar la vuelta, choca, sentado y quieto', ev: 'alta',
+    nota: 'Orden basado en Kogan et al. (2017): en 15 sesiones de 5 minutos con 100 gatos de refugio, dominaron el target el 79 %, dar la vuelta el 60 %, choca el 31 % y sentado el 27 %. Si “sentado” cuesta, es normal.',
+    niveles: [
+      { t: 'Cargar el marcador', pasos: ['Haz clic y da un premio inmediatamente. Repite varias veces.', 'Si el clic le asusta: clicker en el bolsillo o envuelto en un pañuelo, o usa un “¡sí!” como marcador.', 'No hagas clic cerca de su cara.'], criterio: 'Busca el premio en cuanto oye el clic.', f: ['cpclick', 'ontclick', 'humaneco', 'catpaws'] },
+      { t: 'Target', pasos: ['Acerca la punta de un target stick (o tu dedo).', 'Cuando la toque con la nariz, clic y premio.', 'Más adelante te servirá para guiarle a un sitio.'], criterio: 'Toca el target en cuanto se lo presentas.', f: ['cpclick', 'kogan'] },
+      { t: 'Dar la vuelta', pasos: ['Con el target, guíale para que dé un círculo completo.', 'Clic y premio al completar la vuelta.'], criterio: 'Da la vuelta siguiendo la señal. El protocolo detallado del estudio está en su manual, disponible a petición de los autores.', f: ['kogan'] },
+      { t: 'Choca', pasos: ['Pon la palma plana delante y un poco por encima de su cabeza, a su alcance.', 'Espera a que la toque con la pata. Clic y premio.', 'Retira la mano y repite unas 10 veces.', 'Cuando lo haga de forma fiable, añade la palabra “choca”.'], criterio: 'Choca la pata al ver la mano y oír la señal.', f: ['catpaws', 'kogan'] },
+      { t: 'Sentado', pasos: ['Lleva un premio por encima de su cabeza, hacia las orejas. Clic cuando se siente.', 'Tras unas 5 repeticiones, haz el mismo gesto sin comida en la mano.', 'Añade la palabra: primero a la vez que el gesto, luego justo antes y luego con un segundo de espera, hasta que no haga falta el gesto.'], criterio: 'Se sienta con la señal. Muchos gatos no llegan a apoyar la cola.', f: ['catpaws', 'kogan'] },
+      { t: 'Quieto', ev: 'baja', pasos: ['Necesitas una postura base: sentado, o un sitio fijo como una alfombrilla.', 'Pide “quieto” solo un instante, vuelve a él, marca y premia.', 'Después da medio paso atrás y vuelve. Luego un paso entero.', 'Aumenta la duración y la distancia muy poco a poco.'], criterio: 'Ninguna fuente fiable da un criterio. Si baja la tasa de éxito o se agobia, vuelve a un paso más fácil y con menos distracciones.', f: ['vsstay', 'catsstay'] }
+    ],
+    errores: ['Sesiones largas: termina antes de que pierda interés.', 'Hacer clic sin dar premio después.', 'Seguir si el gato está nervioso o tímido: a algunos les cuesta más el clicker por temperamento.'],
+    siFalla: 'Vuelve al truco anterior, que ya domina, y termina en positivo.',
+    fuentes: ['kogan', 'cpclick', 'ontclick', 'humaneco', 'catpaws', 'vsstay', 'catsstay']
+  },
+  {
+    id: 'arnes', t: 'Aceptar el arnés', corto: 'Ponérselo sin estrés', ev: 'media',
+    nota: 'El “desplome” o quedarse congelado al ponerle el arnés aparece en webs divulgativas, no en organizaciones. Si lo ves, trátalo como una señal de stop.',
+    niveles: [
+      { t: 'El arnés a la vista', pasos: ['Deja el arnés y la correa junto a su comida o su cama varios días.'], criterio: 'Los ignora o los huele con calma.', f: ['sfspca'] },
+      { t: 'Oler y tocar', pasos: ['Deja que lo huela y premia.', 'Apoya el arnés sobre su cuerpo y su cuello mientras come, y retíralo.'], criterio: 'Sigue comiendo con el arnés apoyado.', f: ['sfspca'] },
+      { t: 'La cabeza por el lazo', pasos: ['Mete la mano por el hueco de la cabeza y ofrece el premio al otro lado, para que pase la cabeza por voluntad propia.'], criterio: 'Mete la cabeza él solo.', f: ['toronto'] },
+      { t: 'Abrochar', pasos: ['Abróchalo sin correa. Ajuste: deben caber dos dedos.', 'Al principio, solo un par de minutos. Quítalo antes de que pierda interés por los premios.'], criterio: 'Se mueve con normalidad con el arnés abrochado.', f: ['sfspca', 'wihleash'] },
+      { t: 'Llevarlo puesto', pasos: ['Si sigue relajado, alarga el tiempo poco a poco.'], criterio: 'Lo lleva cómodo 5 minutos o más.', f: ['ontleash', 'ebspca'] }
+    ],
+    errores: ['Dejarle el arnés puesto sin supervisión.', 'Usar un arnés de perro pequeño.', 'Ponérselo cuando llora o protesta.'],
+    siFalla: 'Vuelve al nivel anterior y acorta el tiempo con el arnés.',
+    fuentes: ['sfspca', 'toronto', 'ebspca', 'ontleash', 'wihleash', 'cpharness', 'rspcansw']
+  },
+  {
+    id: 'paseo', t: 'Pasear con arnés', corto: 'Solo en espacios tranquilos y cerrados', ev: 'controvertido',
+    requisitos: [{ id: 'arnes', completo: true }],
+    aviso: 'Pasear gatos es controvertido. Las ONG británicas (Cats Protection, Blue Cross, PDSA, RSPCA) lo desaconsejan: creen que a la mayoría les resulta muy estresante y que, si se escapan, es difícil que vuelvan. Las protectoras norteamericanas (San Francisco SPCA, Ontario SPCA, East Bay SPCA, Wisconsin Humane Society) lo enseñan paso a paso. Apenas hay ciencia sobre su efecto en el bienestar (Elford et al., 2025). Aquí solo se plantea en espacios tranquilos y cerrados, y nunca como obligación.',
+    nota: 'Equipo: arnés para gatos tipo H o chaleco con el enganche en la espalda, correa ligera de 1,8–2,4 m, nunca extensible ni enganchada a un collar, y microchip por si se escapa.',
+    niveles: [
+      { t: 'Correa en casa', pasos: ['Con el arnés ya aceptado, engancha la correa y deja que la arrastre en una habitación sin cosas donde se pueda enredar.'], criterio: 'Se mueve con normalidad arrastrando la correa.', f: ['sfspca', 'anticruelty'] },
+      { t: 'Seguirle sin tensión', pasos: ['Coge la correa sin tensión y síguele por casa.', 'Nunca tires ni le arrastres: la correa es solo de seguridad.'], criterio: 'Camina completamente cómodo con correa en casa.', f: ['ebspca', 'cpharness', 'bluecrossie', 'osu'] },
+      { t: 'Salir en brazos o en transportín', pasos: ['Ponle el arnés lejos de la puerta.', 'Sácalo en brazos o en el transportín, no andando, para no fomentar escapadas.', 'Destino: un espacio exterior tranquilo y cerrado (patio o jardín vallado), lejos de carreteras y de perros sueltos.'], criterio: 'Llega al sitio sin señales de estrés.', f: ['sfspca', 'bluecross', 'rspcasl', 'phs'] },
+      { t: 'Sentarse, sin caminar', pasos: ['Siéntate con él en un rincón tranquilo, con la correa.', 'No hace falta que camine.'], criterio: 'Observa el entorno relajado.', f: ['sfspca', 'wihleash'] },
+      { t: 'Explorar a su ritmo', pasos: ['Deja que explore el espacio cerrado mientras le sigues.'], criterio: 'No hay criterios cuantificados en las fuentes.', f: ['sfspca', 'ontleash'] }
+    ],
+    errores: ['Tirar de la correa o arrastrarle.', 'Dejarle salir andando por la puerta de casa.', 'Ir a sitios con tráfico o perros sueltos.', 'Engancharle la correa a un collar.'],
+    stopExtra: ['esconde'],
+    siFalla: 'Si intenta apartarse o huir, para enseguida y vuelve a casa. Pasear es opcional: si no le gusta, se abandona sin problema.',
+    fuentes: ['cpharness', 'bluecross', 'bluecrossie', 'pdsa', 'sfspca', 'ontleash', 'ebspca', 'wihleash', 'anticruelty', 'phs', 'rspcasl', 'osu', 'elford']
+  },
+  {
+    id: 'animales', t: 'Convivir con otros animales', corto: 'Presentaciones graduales a perros y gatos', ev: 'alta',
+    aviso: 'No hay protocolos para encuentros con perros desconocidos fuera de casa; en los paseos, los perros y sus dueños son el principal problema (Elford et al., 2025). Pregunta a la protectora si tu gato ha convivido con perros.',
+    nota: 'Las fuentes no coinciden en usar comida durante la presentación entre gatos: International Cat Care lo desaconseja (comen y juegan en solitario) y la guía de la AAFP propone jugar a ambos lados de una puerta cerrada. Recursos: uno por gato, más uno extra.',
+    niveles: [
+      { t: 'Espacios separados', pasos: ['Prepara un territorio propio con todos sus recursos y zonas altas, con puertas o barreras.', 'Con otro gato: el recién llegado tiene su habitación hasta que esté asentado (se frota, ronronea, juega y come con normalidad).'], criterio: 'Está asentado en su espacio.', f: ['icatdogs', 'icatcats'] },
+      { t: 'Intercambio de olores', pasos: ['Pon una manta del otro animal en su zona, lejos de su comida, y viceversa.', 'Repite varios días mientras los dos sigan relajados.'], criterio: 'Ambos huelen la manta con calma.', f: ['icatdogs', 'icatcats'] },
+      { t: 'Explorar el espacio del otro', pasos: ['Por turnos, deja que cada uno explore la zona del otro.'], criterio: 'Explora sin tensión.', f: ['icatdogs', 'icatcats'] },
+      { t: 'Verse a través de una barrera', pasos: ['Barrera parcialmente tapada, a distancia y en sesiones cortas, con ambos ocupados en algo agradable.', 'Con perro: el perro debe responder a “ven”, “sienta”, “túmbate” y “mírame”.'], criterio: 'Se ven sin señales de estrés.', f: ['icatdogs', 'icatcats'] },
+      { t: 'Contacto supervisado', pasos: ['Con perro: dos personas, el perro con arnés y la correa floja “por si acaso”, el gato libre para retirarse. Si la correa se tensa, el perro está desbordado: termina y vuelve a intentarlo con más distancia.', 'Con gato: contacto supervisado y después ratos cortos sin supervisión.'], criterio: 'Comparten espacio con calma.', f: ['icatdogs', 'icatcats'] }
+    ],
+    errores: ['Meter al gato en un transportín o jaula para presentarle al perro.', 'Castigar a cualquiera de los dos.', 'Abalanzarse a cogerle si la cosa se tensa.'],
+    stopTexto: 'En el perro: vocaliza, se pone rígido, eriza el pelo o se mueve muy excitado.',
+    siFalla: 'Vuelve a la fase anterior y aumenta la distancia.',
+    fuentes: ['icatdogs', 'icatcats', 'aafpintro', 'petmddog', 'elford']
+  },
+  {
+    id: 'agua', t: 'Tolerar el agua', corto: 'Solo limpieza puntual; no es un objetivo de baño', ev: 'baja',
+    aviso: 'Sin guía veterinaria; basado en experiencia de adiestradores y webs divulgativas. La mayoría de gatos no necesita baños: un veterinario de Texas A&M dice que rara vez los recomienda y que pueden dañar el vínculo. Para pasar cerca de lagos no se ha encontrado ninguna fuente. Si muestra estrés, retrocede o abandona este objetivo: no es necesario para su bienestar.',
+    niveles: [
+      { t: 'Paño húmedo o toallitas', pasos: ['Para manchas puntuales, un paño húmedo o toallitas para gatos son lo menos estresante.', 'Pásalo como parte de las caricias, en zonas que le gustan, y premia.'], criterio: 'Acepta el paño sin apartarse.', f: ['chewy', 'aafp'] },
+      { t: 'El lavabo como sitio agradable', pasos: ['Deja que explore el lavabo o la bañera secos, con juguetes o premios, semanas antes de cualquier baño.'], criterio: 'Entra y explora tranquilo.', f: ['vsbath'] },
+      { t: 'Poca agua tibia (solo si el veterinario indica un baño)', pasos: ['Unos pocos centímetros de agua tibia y una alfombrilla antideslizante.'], criterio: 'Ninguna fuente da un criterio.', f: ['chewy', 'tamu'] }
+    ],
+    errores: ['Bañarle sin indicación veterinaria.', 'Meterle en el agua a la fuerza.'],
+    siFalla: 'Abandona este objetivo: no hace falta para que esté bien.',
+    abandonable: true,
+    fuentes: ['tamu', 'chewy', 'vsbath']
+  },
+  {
+    id: 'hombro', t: 'Subirse al hombro', corto: 'Bajo señal y siempre voluntario', ev: 'baja',
+    requisitos: [{ id: 'trucos', nivel: 2 }],
+    aviso: 'Sin guía veterinaria; basado en experiencia de adiestradores, y una de las fuentes vende material de entrenamiento. Es voluntario: algunos gatos no querrán. Si muestra estrés, retrocede o abandona este objetivo.',
+    nota: 'Precauciones: ropa gruesa por los arañazos, y avisa a quien conviva contigo de que el gato puede saltar.',
+    niveles: [
+      { t: 'Premios en el hombro', pasos: ['Solo si acepta que le cojas: durante unas semanas, ponle en tu hombro y dale allí premios o parte de su comida.'], criterio: 'Se queda en tu hombro relajado.', f: ['obshoulder'] },
+      { t: 'Patas delanteras en el hombro', pasos: ['Aprovecha la hora de la comida para que apoye las dos patas delanteras en tu hombro.'], criterio: 'Apoya las patas por iniciativa propia.', f: ['obshoulder'] },
+      { t: 'Encadenar', pasos: ['De la silla a la rodilla y de la rodilla al hombro.'], criterio: 'Hace la secuencia sin dudar.', f: ['obshoulder'] },
+      { t: 'Desde el suelo, con señal', pasos: ['Usa el target o tu dedo por encima del hombro como señal.', 'No premies los saltos sin señal.'], criterio: 'Sube cuando le das la señal.', f: ['bcshoulder', 'obshoulder'] }
+    ],
+    errores: ['Premiar saltos sin señal.', 'Insistir si no le gusta que le cojan.'],
+    siFalla: 'Abandona este objetivo si no le gusta.',
+    abandonable: true,
+    fuentes: ['obshoulder', 'bcshoulder']
+  }
+];
+const OBJ_BY = Object.fromEntries(OBJ.map(o => [o.id, o]));
+
+/* Kit sugerido para la lista de la compra */
+const KIT = [
+  { id: 'k1', c: 'basicos', t: 'Arenero grande', n: 'Rectangular, de unas 1,5 veces la longitud del gato (de la nariz a la base de la cola).', f: ['icatlitter'] },
+  { id: 'k2', c: 'basicos', t: 'Segundo arenero', n: 'Uno por gato más uno: con un solo gato, dos.', f: ['icatlitter', 'battersea'] },
+  { id: 'k3', c: 'basicos', t: 'Arena de textura fina', n: 'Unos 3 cm de profundidad, sin forros de plástico.', f: ['icatlitter', 'battersea', 'cpkitten'] },
+  { id: 'k4', c: 'basicos', t: 'Desinfectante apto para gatos', n: 'Evita los fenólicos: son tóxicos para gatos.', f: ['cpkitten'] },
+  { id: 'k5', c: 'basicos', t: 'Comida adecuada a su edad', n: '', f: ['pdsakit'] },
+  { id: 'k6', c: 'basicos', t: 'Cuencos de comida y agua', n: 'Lejos del arenero.', f: ['pdsakit'] },
+  { id: 'k7', c: 'basicos', t: 'Cama y mantas', n: '', f: ['pdsakit'] },
+  { id: 'k8', c: 'basicos', t: 'Escondites', n: 'Cajas de cartón o un iglú: le ayudan a afrontar el estrés.', f: ['cpkitten', 'aafp'] },
+  { id: 'k9', c: 'salud', t: 'Microchip aprobado', n: 'Lo pone el veterinario. Obligatorio para viajar por la UE.', f: ['jordbruk'] },
+  { id: 'k10', c: 'salud', t: 'Pasaporte UE y vacuna antirrábica', n: 'Para viajar entre Suecia y España.', f: ['jordbruk'] },
+  { id: 'k11', c: 'salud', t: 'Cepillo o peine', n: '', f: ['pdsakit'] },
+  { id: 'k12', c: 'salud', t: 'Cortaúñas para gatos', n: 'Y unos espaguetis secos para acostumbrarle al sonido.', f: ['aafp'] },
+  { id: 'k13', c: 'salud', t: 'Báscula (opcional)', n: 'Para entrenarle a subirse y controlar el peso en casa.', f: ['aafp'] },
+  { id: 'k14', c: 'enriquecimiento', t: 'Rascadores', n: 'Varios, en distintos sitios.', f: ['osu'] },
+  { id: 'k15', c: 'enriquecimiento', t: 'Zonas altas o perchas', n: 'De 60–90 cm, para mirar desde arriba.', f: ['osu'] },
+  { id: 'k16', c: 'enriquecimiento', t: 'Juguetes: caña, ratoncitos, pelotas', n: 'Para jugar con objetos, no con las manos.', f: ['pdsakit', 'aafp'] },
+  { id: 'k17', c: 'enriquecimiento', t: 'Comedero tipo puzle', n: '', f: ['icatdogs'] },
+  { id: 'k18', c: 'enriquecimiento', t: 'Clicker silencioso y target stick', n: '', f: ['catpaws', 'cpclick'] },
+  { id: 'k19', c: 'enriquecimiento', t: 'Premios variados', n: 'Pasta o tubo para lamer, comida húmeda y golosinas secas.', f: ['aafp'] },
+  { id: 'k20', c: 'enriquecimiento', t: 'Alfombrilla para lamer', n: '', f: ['vin'] },
+  { id: 'k21', c: 'viaje', t: 'Transportín rígido con apertura superior', n: 'Seguro y ventilado, con la mitad superior desmontable.', f: ['icatvet', 'aafp', 'pdsakit'] },
+  { id: 'k22', c: 'viaje', t: 'Toalla o manta para tapar el transportín', n: '', f: ['aafp', 'mayhew'] },
+  { id: 'k23', c: 'viaje', t: 'Feromona felina sintética en spray', n: 'Recomendación de la guía veterinaria, 15 minutos antes del viaje; la guía no presenta eficacia demostrada.', f: ['aafp'] },
+  { id: 'k24', c: 'viaje', t: 'Arnés para gatos tipo H o chaleco', n: 'Enganche en la espalda; deben caber dos dedos.', f: ['ebspca', 'sfspca', 'cpharness'] },
+  { id: 'k25', c: 'viaje', t: 'Correa ligera de 1,8–2,4 m', n: 'Nada de correas extensibles ni cadenas.', f: ['ontleash', 'anticruelty'] },
+  { id: 'k26', c: 'viaje', t: 'Lector de microchip (opcional)', n: 'Por si el chip no se lee en un control.', f: ['jordbruk'] }
+];
+const CATS = { basicos: 'Básicos', salud: 'Salud', enriquecimiento: 'Enriquecimiento', viaje: 'Viaje' };
+
+/* ============================================================
+   APP
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const fechaLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hoyISO = () => fechaLocal(new Date());
+const ahoraLocal = () => { const d = new Date(); return `${fechaLocal(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const fmtFecha = iso => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const fmtDia = iso => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); };
+const fmtSeg = s => `${Math.floor(s / 60)}:${pad(Math.round(s % 60))}`;
+const diasEntre = (a, b) => { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5); };
+
+/* ---------- Almacenamiento ---------- */
+const P = 'katt.v1.';
+const KEYS = ['meta', 'perfil', 'ajustes', 'progreso', 'diario', 'refuerzos', 'compra'];
+const DEF = {
+  meta: { schemaVersion: 1, creado: null, ultimaExportacion: null, avisoAceptado: false },
+  perfil: null,
+  ajustes: { duracionSesionSeg: 180, permitirCinco: false, sesionesPorDia: 2, maxObjetivosActivos: 2, horasRecordatorio: ['09:00', '19:00'], exteriorAvisoVisto: false },
+  progreso: {}, diario: [], refuerzos: [], compra: []
+};
+const db = {};
+function load() {
+  for (const k of KEYS) {
+    try { const v = localStorage.getItem(P + k); db[k] = v ? JSON.parse(v) : clone(DEF[k]); }
+    catch { db[k] = clone(DEF[k]); }
+  }
+  db.meta = { ...DEF.meta, ...db.meta };
+  db.ajustes = { ...DEF.ajustes, ...db.ajustes };
+}
+function save(...ks) {
+  for (const k of ks) {
+    try { localStorage.setItem(P + k, JSON.stringify(db[k])); }
+    catch { toast('No se ha podido guardar: el almacenamiento del navegador está lleno.'); }
+  }
+}
+
+/* ---------- Progreso y plan ---------- */
+const prog = id => db.progreso[id] || { estado: 'inactivo', nivelActual: 0, hitos: [] };
+function setProg(id, p) { db.progreso[id] = p; save('progreso'); }
+const evNivel = (o, i) => (o.niveles[i] && o.niveles[i].ev) || o.ev;
+function reqCumplido(o) {
+  return (o.requisitos || []).every(r => {
+    const p = prog(r.id);
+    if (p.estado === 'completado') return true;
+    return !r.completo && p.nivelActual >= r.nivel;
+  });
+}
+function reqTexto(o) {
+  return (o.requisitos || []).map(r => {
+    const ro = OBJ_BY[r.id];
+    return r.completo ? `${ro.t} conseguido` : `${ro.t}, nivel ${r.nivel + 1} (${ro.niveles[r.nivel].t})`;
+  });
+}
+function ordenPrio() {
+  const pr = (db.perfil && db.perfil.objetivosPrioritarios) || [];
+  return [...pr, ...OBJ.map(o => o.id).filter(id => !pr.includes(id))];
+}
+const activos = () => ordenPrio().filter(id => prog(id).estado === 'activo');
+function autoActivar() {
+  const max = db.ajustes.maxObjetivosActivos;
+  const pr = (db.perfil && db.perfil.objetivosPrioritarios) || [];
+  let n = activos().length;
+  for (const id of pr) {
+    if (n >= max) break;
+    const p = prog(id);
+    if (p.estado === 'inactivo' && reqCumplido(OBJ_BY[id])) { setProg(id, { ...p, estado: 'activo' }); n++; }
+  }
+}
+function semana() { return db.perfil ? Math.floor(Math.max(0, diasEntre(db.perfil.fechaInicio, hoyISO())) / 7) + 1 : 1; }
+const sesionesDe = dia => db.diario.filter(e => e.tipo === 'sesion' && e.fecha.slice(0, 10) === dia);
+const descansoHoy = () => db.diario.find(e => e.tipo === 'descanso' && e.fecha.slice(0, 10) === hoyISO());
+function planHoy() {
+  const act = activos();
+  if (!act.length) return [];
+  const off = Math.max(0, diasEntre(db.perfil.fechaInicio, hoyISO()));
+  const pool = sesionesDe(hoyISO()).map(e => e.objetivoId);
+  const out = [];
+  for (let i = 0; i < db.ajustes.sesionesPorDia; i++) {
+    const id = act[(i + off) % act.length];
+    const k = pool.indexOf(id);
+    if (k >= 0) { pool.splice(k, 1); out.push({ id, hecha: true }); } else out.push({ id, hecha: false });
+  }
+  return out;
+}
+function racha() {
+  const dias = new Set(db.diario.map(e => e.fecha.slice(0, 10)));
+  const d = new Date();
+  if (!dias.has(fechaLocal(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (dias.has(fechaLocal(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function minutosSemana() {
+  const hoy = hoyISO();
+  return Math.round(db.diario.filter(e => e.tipo === 'sesion' && diasEntre(e.fecha.slice(0, 10), hoy) < 7).reduce((a, e) => a + (e.duracionSeg || 0), 0) / 60);
+}
+function dificultad(i, n) { const r = i / n; return r < 1 / 3 ? 'inicial' : r < 2 / 3 ? 'intermedio' : 'avanzado'; }
+
+/* ---------- Piezas de interfaz ---------- */
+const evPill = ev => `<span class="ev ev-${ev}" title="${esc(EVID[ev].d)}"><i aria-hidden="true"></i>${EVID[ev].t}</span>`;
+const fuenteLink = id => { const f = FUENTES[id]; return f ? `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.o)}</a>` : ''; };
+const fuentesInline = ids => ids && ids.length ? `<p class="fuentes-mini">Fuente: ${ids.map(fuenteLink).join('; ')}</p>` : '';
+const estadoTxt = { inactivo: 'Sin empezar', activo: 'Activo', pausa: 'En pausa', abandonado: 'Abandonado', completado: 'Conseguido' };
+function nombreGato() { return (db.perfil && db.perfil.nombre) || 'tu gato'; }
+
+let toastT;
+function toast(msg, accion) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${accion ? `<button type="button" class="btn-link" id="toastAcc">${esc(accion.t)}</button>` : ''}`;
+  t.classList.add('on');
+  if (accion) $('#toastAcc').onclick = () => { accion.fn(); t.classList.remove('on'); };
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), accion ? 6000 : 3200);
+}
+
+const hoja = $('#hoja');
+function abrirHoja(html, onMount) {
+  $('#hojaCont').innerHTML = `<button type="button" class="hoja-cerrar" data-act="cerrarHoja" aria-label="Cerrar">✕</button>${html}`;
+  if (!hoja.open) hoja.showModal();
+  hoja.scrollTop = 0;
+  onMount && onMount($('#hojaCont'));
+}
+function cerrarHoja() { if (hoja.open) hoja.close(); }
+hoja.addEventListener('click', e => { if (e.target === hoja) cerrarHoja(); });
+function confirmar(titulo, texto, si, fn, peligro) {
+  abrirHoja(`<h2>${esc(titulo)}</h2><p>${esc(texto)}</p><div class="fila-btn"><button type="button" class="btn ${peligro ? 'btn-peligro' : 'btn-prim'}" id="cSi">${esc(si)}</button><button type="button" class="btn" data-act="cerrarHoja">Cancelar</button></div>`,
+    c => { $('#cSi', c).onclick = () => { cerrarHoja(); fn(); }; });
+}
+
+/* ---------- Router ---------- */
+const app = $('#app');
+let ruta = [];
+function go(h) { if (location.hash === h) render(); else location.hash = h; }
+window.addEventListener('hashchange', render);
+
+function render() {
+  pararTimer();
+  ruta = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const r = ruta[0] || 'hoy';
+  const sinTabs = !db.meta.avisoAceptado || !db.perfil || r === 'sesion';
+  document.body.classList.toggle('sin-tabs', sinTabs);
+  document.body.classList.toggle('en-sesion', r === 'sesion' && !!db.perfil && db.meta.avisoAceptado);
+  let html;
+  if (!db.meta.avisoAceptado) html = vAvisoInicial();
+  else if (!db.perfil) html = vOnboarding();
+  else {
+    const V = { hoy: vHoy, ejercicios: vEjercicios, ejercicio: vFicha, principios: vPrincipios, senales: vSenales, viaje: vViaje, sesion: vSesion, diario: vDiario, progreso: vProgreso, mas: vMas, compra: vCompra, fuentes: vFuentes, recordatorios: vRecordatorios, copia: vCopia, ajustes: vAjustes, avisos: vAvisos };
+    html = (V[r] || vHoy)();
+  }
+  app.innerHTML = html;
+  const tab = { ejercicio: 'ejercicios', principios: 'ejercicios', senales: 'ejercicios', viaje: 'ejercicios', compra: 'mas', fuentes: 'mas', recordatorios: 'mas', copia: 'mas', ajustes: 'mas', avisos: 'mas' }[r] || r;
+  $$('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false'));
+  if (r === 'sesion' && db.perfil) montarSesion();
+  if (ruta[2] && r === 'ejercicio') { const el = document.getElementById('nivel-' + ruta[2]); el && el.scrollIntoView(); }
+  else window.scrollTo(0, 0);
+  const h1 = $('h1', app); h1 && h1.setAttribute('tabindex', '-1');
+}
+
+/* ============================================================
+   VISTAS
+   ============================================================ */
+const AVISO_TXT = 'Tu gato marca el ritmo. Katt propone pasos, pero nunca hay que forzarlos: si algo le estresa, se para y se vuelve atrás. Katt no sustituye a un veterinario: ante cualquier duda de salud o de conducta, consulta con el tuyo.';
+
+function vAvisoInicial() {
+  return `<section class="intro">
+    <svg class="intro-logo" width="88" height="88" viewBox="0 0 96 96" role="img" aria-label="Katt"><rect width="96" height="96" rx="24" fill="#D9A03A"/><g fill="#2B2620"><path d="M28 42 L31 18 L50 34 Z"/><path d="M68 42 L65 18 L46 34 Z"/><ellipse cx="48" cy="55" rx="23" ry="20"/></g><g><ellipse cx="39" cy="53" rx="4.3" ry="6.2" fill="#D9A03A"/><ellipse cx="57" cy="53" rx="4.3" ry="6.2" fill="#D9A03A"/><ellipse cx="39" cy="53" rx="1.3" ry="5.2" fill="#2B2620"/><ellipse cx="57" cy="53" rx="1.3" ry="5.2" fill="#2B2620"/></g><path d="M44.5 61 h7 L48 65.5 Z" fill="#D9A03A"/></svg>
+    <h1 class="marca">Katt</h1>
+    <p class="lead">Entrenamiento con refuerzo positivo, en sesiones de 2–3 minutos y con fuentes citadas en cada paso.</p>
+    <div class="nota-caja"><p>${esc(AVISO_TXT)}</p></div>
+    <button type="button" class="btn btn-prim btn-ancho" data-act="aceptarAviso">Entendido, empezar</button>
+  </section>`;
+}
+
+/* ---------- Onboarding ---------- */
+let ob = null;
+function vOnboarding() {
+  if (!ob) ob = { paso: 1, nombre: '', edad: 7, nivel: 'recien', conoce: {}, prio: [], compra: 'sugerida', sesiones: 2, dur: 180, horas: ['09:00', '19:00'] };
+  const total = 5;
+  const barra = `<div class="ob-pasos" aria-label="Paso ${ob.paso} de ${total}">${Array.from({ length: total }, (_, i) => `<span class="${i < ob.paso ? 'on' : ''}"></span>`).join('')}</div>`;
+  let cuerpo = '';
+  if (ob.paso === 1) cuerpo = `
+    <h1>¿Cómo se llama tu gato?</h1>
+    <form id="obForm" class="form">
+      <label>Nombre<input name="nombre" required maxlength="30" value="${esc(ob.nombre)}" autocomplete="off"></label>
+      <label>Edad aproximada al empezar (meses)<input name="edad" type="number" min="1" max="300" value="${ob.edad}" inputmode="numeric"></label>
+      <button class="btn btn-prim btn-ancho">Seguir</button>
+    </form>`;
+  else if (ob.paso === 2) cuerpo = `
+    <h1>¿En qué punto estáis?</h1>
+    <form id="obForm" class="form">
+      ${[['recien', 'Recién adoptado', 'Empezamos de cero.'], ['tiempo', 'Lleva tiempo conmigo', 'Ya está asentado en casa, pero no hemos entrenado.'], ['conoce', 'Ya conoce algún ejercicio', 'Podrás marcar qué niveles domina.']].map(([v, t, d]) =>
+        `<label class="opcion"><input type="radio" name="nivel" value="${v}" ${ob.nivel === v ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}
+      <div id="obConoce" ${ob.nivel === 'conoce' ? '' : 'hidden'}>
+        <p class="ayuda">Marca hasta qué nivel domina cada objetivo.</p>
+        ${OBJ.map(o => `<label class="sel-fila">${esc(o.t)}<select name="c_${o.id}"><option value="0">Nada todavía</option>${o.niveles.map((n, i) => `<option value="${i + 1}" ${ob.conoce[o.id] === i + 1 ? 'selected' : ''}>Hasta “${esc(n.t)}”</option>`).join('')}</select></label>`).join('')}
+      </div>
+      <div class="fila-btn"><button class="btn btn-prim">Seguir</button><button type="button" class="btn" data-act="obAtras">Atrás</button></div>
+    </form>`;
+  else if (ob.paso === 3) cuerpo = `
+    <h1>¿Qué te importa más?</h1>
+    <p class="lead">Toca los objetivos en orden de prioridad. Katt trabaja con ${db.ajustes.maxObjetivosActivos} a la vez como máximo.</p>
+    <ul class="prio-lista">${OBJ.map(o => { const k = ob.prio.indexOf(o.id); return `<li><button type="button" class="prio ${k >= 0 ? 'on' : ''}" data-act="obPrio" data-id="${o.id}" aria-pressed="${k >= 0}">
+      <span class="prio-n">${k >= 0 ? k + 1 : ''}</span><span class="prio-t"><b>${esc(o.t)}</b><small>${esc(o.corto)}</small>${evPill(o.ev)}</span></button></li>`; }).join('')}</ul>
+    <div id="obAvisos">${ob.prio.filter(id => OBJ_BY[id].aviso).map(id => `<div class="aviso aviso-${OBJ_BY[id].ev}"><b>${esc(OBJ_BY[id].t)}.</b> ${esc(OBJ_BY[id].aviso)}</div>`).join('')}</div>
+    <div class="fila-btn"><button type="button" class="btn btn-prim" data-act="obSeguir" ${ob.prio.length ? '' : 'disabled'}>Seguir</button><button type="button" class="btn" data-act="obAtras">Atrás</button></div>`;
+  else if (ob.paso === 4) cuerpo = `
+    <h1>Lista de la compra</h1>
+    <p class="lead">Puedo prellenarla con un kit básico de adopción sacado de International Cat Care, Cats Protection, PDSA, Battersea y otras fuentes. Cada ítem enlaza a su fuente y puedes borrar lo que no quieras.</p>
+    <form id="obForm" class="form">
+      <label class="opcion"><input type="radio" name="compra" value="sugerida" ${ob.compra === 'sugerida' ? 'checked' : ''}><span><b>Prellenar con el kit sugerido</b><small>${KIT.length} ítems en 4 categorías.</small></span></label>
+      <label class="opcion"><input type="radio" name="compra" value="vacia" ${ob.compra === 'vacia' ? 'checked' : ''}><span><b>Empezar con la lista vacía</b><small>Añadirás tú cada cosa.</small></span></label>
+      <div class="fila-btn"><button class="btn btn-prim">Seguir</button><button type="button" class="btn" data-act="obAtras">Atrás</button></div>
+    </form>`;
+  else cuerpo = `
+    <h1>Tu rutina</h1>
+    <form id="obForm" class="form">
+      <fieldset><legend>Sesiones al día</legend><div class="seg">${[1, 2, 3].map(n => `<label><input type="radio" name="sesiones" value="${n}" ${ob.sesiones === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+      <p class="ayuda">Ninguna organización fija cuántas sesiones al día; el único dato cuantificado son las 2 diarias de Kogan et al. (2017).</p></fieldset>
+      <fieldset><legend>Duración de cada sesión</legend><div class="seg">${[[120, '2 min'], [180, '3 min']].map(([v, t]) => `<label><input type="radio" name="dur" value="${v}" ${ob.dur === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+      <p class="ayuda">2–3 minutos es lo que recomiendan Cats Protection, Ontario SPCA y RSPCA NSW. Puedes activar 5 minutos en Ajustes.</p></fieldset>
+      <fieldset><legend>Horas para los recordatorios</legend><div class="horas">${ob.horas.map((h, i) => `<input type="time" name="h${i}" value="${h}" aria-label="Hora ${i + 1}">`).join('')}</div>
+      <p class="ayuda">Al terminar podrás añadirlos a tu calendario.</p></fieldset>
+      <div class="fila-btn"><button class="btn btn-prim">Empezar con Katt</button><button type="button" class="btn" data-act="obAtras">Atrás</button></div>
+    </form>`;
+  return `<section class="ob">${barra}${cuerpo}</section>`;
+}
+function obSubmit(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  if (ob.paso === 1) { ob.nombre = fd.get('nombre').trim(); ob.edad = +fd.get('edad') || null; }
+  if (ob.paso === 2) { ob.nivel = fd.get('nivel'); ob.conoce = {}; if (ob.nivel === 'conoce') OBJ.forEach(o => { const v = +fd.get('c_' + o.id); if (v) ob.conoce[o.id] = v; }); }
+  if (ob.paso === 4) ob.compra = fd.get('compra');
+  if (ob.paso === 5) {
+    ob.sesiones = +fd.get('sesiones'); ob.dur = +fd.get('dur');
+    ob.horas = ob.horas.map((h, i) => fd.get('h' + i) || h);
+    return obTerminar();
+  }
+  ob.paso++; render();
+}
+function obTerminar() {
+  const hoy = hoyISO();
+  db.perfil = { nombre: ob.nombre, edadMesesAlInicio: ob.edad, fechaInicio: hoy, nivelInicial: ob.nivel, objetivosPrioritarios: ob.prio };
+  db.ajustes = { ...db.ajustes, sesionesPorDia: ob.sesiones, duracionSesionSeg: ob.dur, horasRecordatorio: ob.horas };
+  db.progreso = {};
+  for (const [id, n] of Object.entries(ob.conoce)) {
+    const o = OBJ_BY[id];
+    const hitos = [];
+    for (let i = 1; i <= n; i++) hitos.push({ nivel: i, fecha: hoy, tipo: i === o.niveles.length ? 'completado' : 'subida', nota: 'Ya lo sabía al empezar' });
+    db.progreso[id] = { estado: n >= o.niveles.length ? 'completado' : 'inactivo', nivelActual: Math.min(n, o.niveles.length - 1), hitos };
+  }
+  db.compra = ob.compra === 'sugerida' ? KIT.map((k, i) => ({ id: uid(), texto: k.t, categoria: k.c, comprado: false, fechaComprado: null, orden: i, sugeridoId: k.id, nota: k.n })) : [];
+  db.meta.creado = new Date().toISOString();
+  save('perfil', 'ajustes', 'progreso', 'compra', 'meta');
+  autoActivar();
+  ob = null;
+  go('#/hoy');
+  setTimeout(() => toast('Todo listo. Puedes añadir los recordatorios desde Más.'), 300);
+}
+
+/* ---------- Hoy ---------- */
+function vHoy() {
+  const plan = planHoy();
+  const desc = descansoHoy();
+  const r = racha();
+  const pendiente = plan.find(s => !s.hecha);
+  const compraPend = db.compra.filter(c => !c.comprado).length;
+  const filas = plan.map(s => {
+    const o = OBJ_BY[s.id], p = prog(s.id);
+    return `<li class="ses ${s.hecha ? 'hecha' : ''}">
+      <div><b>${esc(o.t)}</b><small>Nivel ${p.nivelActual + 1}: ${esc(o.niveles[p.nivelActual].t)}</small></div>
+      ${s.hecha ? '<span class="check" aria-label="Hecha">✓</span>' : `<a class="btn btn-sec" href="#/sesion/${s.id}">Empezar</a>`}
+    </li>`;
+  }).join('');
+  return `<section>
+    <header class="cab-hoy">
+      <p class="sem">Semana ${semana()} con</p>
+      <h1 class="nombre">${esc(nombreGato())}</h1>
+      <p class="estado-dia">${r ? `Racha de ${r} ${r === 1 ? 'día' : 'días'}.` : 'Empieza tu racha hoy.'} ${minutosSemana()} min en los últimos 7 días.</p>
+    </header>
+    ${desc ? `<div class="descanso"><p><b>Hoy es día de descanso.</b> Tu racha sigue intacta.</p><button type="button" class="btn-link" data-act="quitarDescanso">Deshacer</button></div>` : ''}
+    ${!plan.length ? `<div class="vacio"><p>No tienes ningún objetivo activo.</p><a class="btn btn-prim" href="#/progreso">Elegir objetivos</a></div>` : `
+      ${pendiente && !desc ? `<a class="sesion-hoy" href="#/sesion/${pendiente.id}"><span>Empezar la sesión de hoy</span><small>${esc(OBJ_BY[pendiente.id].t)}, ${fmtSeg(db.ajustes.duracionSesionSeg)} min</small></a>` : ''}
+      ${!pendiente ? `<p class="hecho-hoy">Sesiones de hoy hechas. Buen trabajo con ${esc(nombreGato())}.</p>` : ''}
+      <h2>Sesiones de hoy</h2>
+      <ul class="lista-ses">${filas}</ul>`}
+    ${!desc ? `<button type="button" class="btn btn-ancho btn-suave" data-act="descanso">Hoy descanso</button>
+      <p class="ayuda">Si ${esc(nombreGato())} está estresado, enfermo o simplemente no es su día, descansar también cuenta para la racha.</p>` : ''}
+    ${compraPend ? `<a class="atajo" href="#/compra"><span>Lista de la compra</span><small>${compraPend} ${compraPend === 1 ? 'cosa pendiente' : 'cosas pendientes'}</small></a>` : ''}
+    <p class="pie-aviso">El gato marca el ritmo. Ante dudas de salud o conducta, consulta con tu veterinario.</p>
+  </section>`;
+}
+
+/* ---------- Biblioteca ---------- */
+let filtro = { obj: '', ev: '', dif: '' };
+function vEjercicios() {
+  const filas = [];
+  for (const o of OBJ) {
+    if (filtro.obj && filtro.obj !== o.id) continue;
+    o.niveles.forEach((n, i) => {
+      const ev = evNivel(o, i), dif = dificultad(i, o.niveles.length);
+      if (filtro.ev && filtro.ev !== ev) return;
+      if (filtro.dif && filtro.dif !== dif) return;
+      filas.push(`<li><a href="#/ejercicio/${o.id}/${i}" class="ej"><span class="ej-t"><b>${esc(n.t)}</b><small>${esc(o.t)}, nivel ${i + 1}, ${dif}</small></span>${evPill(ev)}</a></li>`);
+    });
+  }
+  return `<section>
+    <h1>Ejercicios</h1>
+    <div class="guias">
+      <a href="#/principios" class="guia"><b>Empieza aquí</b><small>Principios: marcador, premios, sesiones cortas y qué no hacer.</small></a>
+      <a href="#/senales" class="guia"><b>Señales de estrés</b><small>Cuándo parar una sesión.</small></a>
+      <a href="#/viaje" class="guia"><b>Viajar entre Suecia y España</b><small>Microchip, antirrábica y pasaporte.</small></a>
+    </div>
+    <h2>Objetivos</h2>
+    <ul class="obj-grid">${OBJ.map(o => `<li><a href="#/ejercicio/${o.id}" class="obj-card"><b>${esc(o.t)}</b><small>${esc(o.corto)}</small>${evPill(o.ev)}</a></li>`).join('')}</ul>
+    <h2>Todos los ejercicios</h2>
+    <div class="filtros">
+      <label>Objetivo<select data-filtro="obj"><option value="">Todos</option>${OBJ.map(o => `<option value="${o.id}" ${filtro.obj === o.id ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select></label>
+      <label>Evidencia<select data-filtro="ev"><option value="">Toda</option>${Object.entries(EVID).map(([k, v]) => `<option value="${k}" ${filtro.ev === k ? 'selected' : ''}>${v.t}</option>`).join('')}</select></label>
+      <label>Dificultad<select data-filtro="dif"><option value="">Toda</option>${['inicial', 'intermedio', 'avanzado'].map(d => `<option ${filtro.dif === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    </div>
+    <ul class="lista-ej">${filas.join('') || '<li class="vacio-mini">Ningún ejercicio con esos filtros.</li>'}</ul>
+  </section>`;
+}
+
+function vFicha() {
+  const o = OBJ_BY[ruta[1]];
+  if (!o) return `<section><h1>No encontrado</h1><a href="#/ejercicios">Volver a ejercicios</a></section>`;
+  const p = prog(o.id);
+  const req = reqTexto(o), ok = reqCumplido(o);
+  const stops = SENALES.filter(s => s.id !== 'jadea' && s.id !== 'mareo' || (o.stopExtra || []).includes(s.id));
+  let acciones = '';
+  if (p.estado === 'activo') acciones = `<a class="btn btn-prim" href="#/sesion/${o.id}">Practicar ahora</a><button type="button" class="btn" data-act="estadoObj" data-id="${o.id}" data-e="pausa">Pausar</button>`;
+  else if (p.estado === 'completado') acciones = `<a class="btn btn-sec" href="#/sesion/${o.id}">Repasar</a>`;
+  else acciones = `<button type="button" class="btn btn-prim" data-act="estadoObj" data-id="${o.id}" data-e="activo" ${ok ? '' : 'disabled'}>Activar objetivo</button>${ok ? `<a class="btn" href="#/sesion/${o.id}">Practicar sin activarlo</a>` : ''}`;
+  return `<article class="ficha">
+    <a href="#/ejercicios" class="volver">Ejercicios</a>
+    <h1>${esc(o.t)}</h1>
+    <p class="ficha-meta">${evPill(o.ev)} <span class="estado estado-${p.estado}">${estadoTxt[p.estado]}${p.estado === 'activo' ? `, nivel ${p.nivelActual + 1}` : ''}</span></p>
+    ${o.aviso ? `<div class="aviso aviso-${o.ev}">${esc(o.aviso)}</div>` : ''}
+    ${o.nota ? `<p class="nota">${esc(o.nota)}</p>` : ''}
+    ${req.length ? `<p class="req ${ok ? 'ok' : ''}"><b>${ok ? 'Requisito cumplido' : 'Requisito previo'}:</b> ${req.map(esc).join('; ')}.</p>` : ''}
+    <div class="fila-btn">${acciones}</div>
+    <h2>Niveles</h2>
+    <ol class="niveles">${o.niveles.map((n, i) => `<li id="nivel-${i}" class="${p.estado === 'completado' || i < p.nivelActual ? 'superado' : i === p.nivelActual && p.estado === 'activo' ? 'actual' : ''}">
+      <h3>${esc(n.t)} ${n.ev ? evPill(n.ev) : ''}</h3>
+      <ol class="pasos">${n.pasos.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="criterio"><b>Para subir de nivel:</b> ${esc(n.criterio)}</p>
+      ${fuentesInline(n.f)}
+    </li>`).join('')}</ol>
+    <h2>Errores frecuentes</h2>
+    <ul class="puntos">${o.errores.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+    <h2>Señales de stop</h2>
+    <p>${esc(REGLA_STOP.t)}</p>
+    <ul class="puntos stop-lista">${stops.map(s => `<li>${esc(s.t)}</li>`).join('')}${o.stopTexto ? `<li>${esc(o.stopTexto)}</li>` : ''}</ul>
+    <h2>Qué hacer si falla</h2>
+    <p>${esc(o.siFalla)}</p>
+    <h2>Fuentes</h2>
+    <ul class="biblio">${o.fuentes.map(id => { const f = FUENTES[id]; return `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a><small>${esc(f.o)}</small></li>`; }).join('')}</ul>
+  </article>`;
+}
+
+function vPrincipios() {
+  const sec = (t, items, f) => `<h2>${t}</h2><ul class="puntos">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${fuentesInline(f)}`;
+  return `<article class="ficha">
+    <a href="#/ejercicios" class="volver">Ejercicios</a>
+    <h1>Principios</h1>
+    <p class="lead">Lo que comparten todas las fichas. Léelo antes de la primera sesión.</p>
+    ${sec('Sesiones cortas', ['2–3 minutos por sesión: es lo que recomiendan Cats Protection (máximo unos 3), Ontario SPCA y RSPCA NSW. Incluso 30 segundos valen.', 'Hasta 5 minutos solo lo respalda un estudio (Kogan et al., 2017: dos sesiones de 5 minutos al día). Puedes activarlo en Ajustes.', 'Termina antes de que se aburra y en positivo.', 'Mejor entrenar antes de comer, no justo después.', 'El gato debe poder irse cuando quiera.'], ['cpname', 'ontclick', 'rspcansw', 'humaneco', 'kogan'])}
+    ${sec('El marcador', ['Cárgalo: clic y premio inmediato, varias veces, hasta que busque el premio al oírlo.', 'Si el sonido le asusta, guarda el clicker en el bolsillo o envuélvelo en un pañuelo. Alternativas: un clicker silencioso, un chasquido de lengua o un “¡sí!”.', 'No hagas clic cerca de su cara.', 'El premio llega en uno o dos segundos: incluso un retraso breve empeora el aprendizaje.'], ['cpclick', 'humaneco', 'catpaws', 'kogan'])}
+    ${sec('Premios', ['Tres tipos: comida (golosinas, comida húmeda), juego (caña, ratoncitos) e interacción (caricias, cepillado). Usa el que más le guste a tu gato.', 'Ten a mano premios en pasta o tubo, comida húmeda y golosinas secas: es lo que la guía veterinaria pide que haya en una clínica.', 'Ninguna fuente da una jerarquía universal de premios: prueba con tu gato y anótalo en Progreso.', 'Si come, buena señal: un gato que deja de comer está estresado.', 'Si una mano le da miedo, deja el premio en el suelo en vez de ofrecérselo.'], ['catpaws', 'aafp', 'vin'])}
+    ${sec('Que pueda elegir', ['Los gatos necesitan sensación de control, seguridad, elección y familiaridad.', 'Las interacciones duran más cuando es el gato quien se acerca.', 'Avanza en pasos pequeños y trabaja siempre por debajo de su umbral de miedo.', 'La ventana de socialización va de las 2 a las 9 semanas. Un gato de 6–7 meses ya la ha pasado, pero sigue aprendiendo toda la vida: evita experiencias negativas desde el primer día y ve más despacio con lo nuevo.'], ['aafp', 'bestnoise'])}
+    ${sec('Qué no hacer', ['Castigar.', 'Sujetarle con fuerza o cogerle del pellejo.', 'Abalanzarte a cogerle cuando la situación se tensa.', 'Jugar con las manos: favorece que las ataque.', 'Exponerle de golpe a lo que le da miedo.', 'Entrenar a un gato que ya muestra angustia sin ayuda de un especialista.'], ['aafp', 'icatdogs', 'mayhew', 'bestnoise'])}
+  </article>`;
+}
+
+function vSenales() {
+  return `<article class="ficha">
+    <a href="#/ejercicios" class="volver">Ejercicios</a>
+    <h1>Señales de estrés</h1>
+    <p class="lead">${esc(REGLA_STOP.t)}</p>
+    ${fuentesInline(REGLA_STOP.f)}
+    <ul class="senales-lista">${SENALES.map(s => `<li><b>${esc(s.t)}</b>${fuentesInline(s.f)}</li>`).join('')}</ul>
+    <h2>Gato relajado</h2>
+    <p>Orejas hacia delante, cola neutra, mirada suave con pupilas estrechas.</p>${fuentesInline(['petmddog'])}
+    <p class="nota">El lamido de nariz no aparece como señal felina en ninguna fuente de organización, así que Katt no lo usa como criterio.</p>
+  </article>`;
+}
+
+function vViaje() {
+  return `<article class="ficha">
+    <a href="#/ejercicios" class="volver">Ejercicios</a>
+    <h1>Viajar entre Suecia y España</h1>
+    <div class="aviso aviso-media">Requisitos según Jordbruksverket, actualizados en agosto de 2026. Compruébalos antes de cada viaje, y también los del país de destino y los de tu aerolínea (peso máximo en cabina incluido): con documentación incorrecta, el animal puede ser rechazado o puesto en cuarentena.</div>
+    <h2>Documentación</h2>
+    <ol class="pasos">
+      <li>Microchip antes de la vacuna antirrábica. Si se identifica desde el 22 de abril de 2026, el chip debe estar aprobado (en Suecia, por Jordbruksverket).</li>
+      <li>Vacuna antirrábica, con el gato ya identificado y con al menos 12 semanas.</li>
+      <li>Tras la primera vacunación hay que esperar 21 días para viajar.</li>
+      <li>Revacuna antes de que caduque: si se pasa la fecha, cuenta como primera vacunación y vuelve a haber 21 días de espera.</li>
+      <li>Pasaporte UE para animales de compañía, expedido por un veterinario y firmado por ti.</li>
+    </ol>
+    ${fuentesInline(['jordbruk', 'eu'])}
+    <h2>Preparar al gato</h2>
+    <ul class="puntos">
+      <li>Lo documentado viene de los objetivos “Entrar al transportín”, “Viajar en coche” y “Visita al veterinario”.</li>
+      <li>Transportín tapado y estable. Feromona sintética 15 minutos antes, como recomendación de la guía veterinaria. Ayuno de 2–3 horas.</li>
+      <li>Si hay mareo (se lame los labios, babea o vomita), consulta con el veterinario.</li>
+    </ul>
+    ${fuentesInline(['aafp'])}
+    <p class="nota">No se han encontrado fuentes de organizaciones sobre vuelos en cabina, viajes en autocaravana o estancias largas con otros cuidadores.</p>
+  </article>`;
+}
+
+/* ---------- Sesión ---------- */
+const T = { id: null, dur: 180, rest: 180, corriendo: false, ultimo: 0, iv: null, wl: null, stop: false, senales: [], usado: 0 };
+function vSesion() {
+  const o = OBJ_BY[ruta[1]];
+  if (!o) return vHoy();
+  const p = prog(o.id);
+  const i = Math.min(p.nivelActual, o.niveles.length - 1), n = o.niveles[i];
+  const opciones = [120, 180].concat(db.ajustes.permitirCinco ? [300] : []);
+  return `<section class="sesion">
+    <header class="ses-cab"><a href="#/hoy" class="ses-salir">Salir</a><span>${esc(nombreGato())}</span></header>
+    <h1 class="ses-obj">${esc(o.t)}</h1>
+    <p class="ses-nivel">Nivel ${i + 1}: ${esc(n.t)}</p>
+    <div class="seg seg-ses" role="radiogroup" aria-label="Duración">${opciones.map(v => `<label><input type="radio" name="sdur" value="${v}" ${v === db.ajustes.duracionSesionSeg ? 'checked' : ''}><span>${v / 60} min</span></label>`).join('')}</div>
+    <div class="reloj" id="reloj" aria-live="off">${fmtSeg(db.ajustes.duracionSesionSeg)}</div>
+    <p class="reloj-msg" id="relojMsg" aria-live="polite"></p>
+    <div class="ses-ctrl">
+      <button type="button" class="btn btn-ses" id="btnPlay">Empezar</button>
+      <button type="button" class="btn btn-ses-sec" data-act="terminarSesion">Terminar y anotar</button>
+    </div>
+    <button type="button" class="btn-stop" data-act="stop">Señal de stop</button>
+    <details class="ses-pasos"><summary>Pasos de este nivel</summary>
+      <ol>${n.pasos.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <p><b>Para subir de nivel:</b> ${esc(n.criterio)}</p>
+    </details>
+  </section>`;
+}
+function montarSesion() {
+  T.id = ruta[1]; T.dur = T.rest = db.ajustes.duracionSesionSeg; T.corriendo = false; T.stop = false; T.senales = []; T.usado = 0;
+  $$('input[name=sdur]').forEach(r => r.onchange = () => { if (!T.corriendo && !T.usado) { T.dur = T.rest = +r.value; pintarReloj(); } });
+  $('#btnPlay').onclick = () => T.corriendo ? pausarT() : arrancarT();
+}
+function pintarReloj() {
+  const r = $('#reloj'); if (!r) return;
+  r.textContent = fmtSeg(Math.max(0, Math.ceil(T.rest)));
+  r.classList.toggle('fin', T.rest <= 0);
+}
+function arrancarT() {
+  if (T.rest <= 0) return;
+  T.corriendo = true; T.ultimo = performance.now();
+  $('#btnPlay').textContent = 'Pausar';
+  $$('input[name=sdur]').forEach(r => r.disabled = true);
+  // El bloqueo de pantalla es opcional y no debe frenar el cronómetro (en iOS puede colgarse).
+  if ('wakeLock' in navigator) {
+    try { navigator.wakeLock.request('screen').then(w => { if (T.corriendo) T.wl = w; else w.release().catch(() => { }); }).catch(() => { }); } catch { }
+  }
+  clearInterval(T.iv);
+  T.iv = setInterval(() => {
+    const t = performance.now(); const dt = (t - T.ultimo) / 1000; T.ultimo = t;
+    T.rest -= dt; T.usado += dt;
+    if (T.rest <= 0) {
+      T.rest = 0; pausarT();
+      $('#relojMsg').textContent = 'Tiempo. Termina con algo que le salga bien.';
+      navigator.vibrate && navigator.vibrate([200, 100, 200]);
+    }
+    pintarReloj();
+  }, 250);
+}
+function pausarT() {
+  T.corriendo = false; clearInterval(T.iv);
+  const b = $('#btnPlay'); if (b) b.textContent = T.rest > 0 ? 'Seguir' : 'Hecho';
+  if (T.wl) { T.wl.release().catch(() => { }); T.wl = null; }
+}
+const durUsada = () => T.usado < 5 ? db.ajustes.duracionSesionSeg : Math.max(30, Math.round(T.usado / 30) * 30);
+function pararTimer() { if (T.iv) { clearInterval(T.iv); T.iv = null; } T.corriendo = false; if (T.wl) { T.wl.release().catch(() => { }); T.wl = null; } }
+
+function hojaStop() {
+  pausarT();
+  const o = OBJ_BY[T.id];
+  const lista = SENALES.filter(s => !['jadea', 'mareo'].includes(s.id) || (o.stopExtra || []).includes(s.id));
+  abrirHoja(`<h2>Termina la sesión ahora</h2>
+    <p>${esc(REGLA_STOP.t)} ¿Qué has visto?</p>
+    <form id="fStop" class="form">
+      <div class="chips">${lista.map(s => `<label class="chip"><input type="checkbox" name="s" value="${s.id}"><span>${esc(s.t)}</span></label>`).join('')}</div>
+      <button class="btn btn-prim btn-ancho">Anotar la sesión</button>
+    </form>`, c => {
+    $('#fStop', c).onsubmit = e => { e.preventDefault(); T.stop = true; T.senales = new FormData(e.target).getAll('s'); abrirRegistro({ objetivoId: T.id, duracionSeg: durUsada(), senales: T.senales, stop: true }); };
+  });
+}
+
+/* ---------- Registro de sesión ---------- */
+function abrirRegistro(pre = {}, editarId) {
+  const e = editarId ? db.diario.find(x => x.id === editarId) : null;
+  const d = e ? { ...e } : { objetivoId: pre.objetivoId || activos()[0] || OBJ[0].id, duracionSeg: pre.duracionSeg ?? db.ajustes.duracionSesionSeg, senales: pre.senales || [], refuerzos: [], valoracion: null, cumpleCriterio: null, notas: '', nivel: null };
+  const o0 = OBJ_BY[d.objetivoId];
+  const nivel = d.nivel ?? Math.min(prog(d.objetivoId).nivelActual, o0.niveles.length - 1);
+  const durOpc = [30, 60, 90, 120, 150, 180, 240, 300];
+  if (!durOpc.includes(d.duracionSeg)) durOpc.push(d.duracionSeg);
+  durOpc.sort((a, b) => a - b);
+  const conTimer = !!pre.objetivoId && !editarId;
+  abrirHoja(`<h2>${editarId ? 'Editar sesión' : 'Anotar la sesión'}</h2>
+    <form id="fReg" class="form">
+      <label>Objetivo<select name="obj" ${conTimer ? 'disabled' : ''}>${OBJ.map(o => `<option value="${o.id}" ${o.id === d.objetivoId ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select></label>
+      <label>Nivel<select name="nivel" id="regNivel">${o0.niveles.map((n, i) => `<option value="${i}" ${i === nivel ? 'selected' : ''}>${i + 1}. ${esc(n.t)}</option>`).join('')}</select></label>
+      <label>Duración<select name="dur">${durOpc.map(v => `<option value="${v}" ${v === d.duracionSeg ? 'selected' : ''}>${fmtSeg(v)}</option>`).join('')}</select></label>
+      <fieldset><legend>¿Cómo fue?</legend><div class="estrellas">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="val" value="${v}" ${d.valoracion === v ? 'checked' : ''} required><span>${v}</span></label>`).join('')}</div><p class="ayuda">1 = mal, 5 = muy bien.</p></fieldset>
+      <fieldset><legend>Refuerzos usados</legend>
+        ${db.refuerzos.length ? `<div class="chips">${db.refuerzos.map(r => `<label class="chip"><input type="checkbox" name="ref" value="${r.id}" ${d.refuerzos.includes(r.id) ? 'checked' : ''}><span>${esc(r.nombre)}</span></label>`).join('')}</div>` : `<p class="ayuda">Aún no has añadido refuerzos. Puedes hacerlo en Progreso.</p>`}
+      </fieldset>
+      <fieldset><legend>Señales de estrés observadas</legend><div class="chips">${SENALES.map(s => `<label class="chip chip-stop"><input type="checkbox" name="sen" value="${s.id}" ${d.senales.includes(s.id) ? 'checked' : ''}><span>${esc(s.t)}</span></label>`).join('')}</div></fieldset>
+      ${editarId ? '' : `<fieldset><legend>¿Cumple el criterio para subir de nivel?</legend><p class="ayuda" id="regCrit">${esc(o0.niveles[nivel].criterio)}</p>
+        <div class="seg"><label><input type="radio" name="crit" value="si"><span>Sí</span></label><label><input type="radio" name="crit" value="no" checked><span>Aún no</span></label></div></fieldset>`}
+      <label>Notas<textarea name="notas" rows="3" maxlength="1000">${esc(d.notas)}</textarea></label>
+      <button class="btn btn-prim btn-ancho">Guardar</button>
+    </form>`, c => {
+    const selObj = $('select[name=obj]', c), selNiv = $('#regNivel', c);
+    selObj.onchange = () => {
+      const o = OBJ_BY[selObj.value]; const ni = Math.min(prog(o.id).nivelActual, o.niveles.length - 1);
+      selNiv.innerHTML = o.niveles.map((n, i) => `<option value="${i}" ${i === ni ? 'selected' : ''}>${i + 1}. ${esc(n.t)}</option>`).join('');
+      const cr = $('#regCrit', c); if (cr) cr.textContent = o.niveles[ni].criterio;
+    };
+    selNiv.onchange = () => { const cr = $('#regCrit', c); if (cr) cr.textContent = OBJ_BY[selObj.value].niveles[+selNiv.value].criterio; };
+    $('#fReg', c).onsubmit = ev => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const entrada = {
+        id: e ? e.id : uid(), fecha: e ? e.fecha : ahoraLocal(), tipo: 'sesion',
+        objetivoId: conTimer ? d.objetivoId : fd.get('obj'), nivel: +fd.get('nivel'), duracionSeg: +fd.get('dur'),
+        valoracion: +fd.get('val'), refuerzos: fd.getAll('ref'), senales: fd.getAll('sen'),
+        cumpleCriterio: editarId ? e.cumpleCriterio : fd.get('crit') === 'si', notas: fd.get('notas').trim()
+      };
+      if (e) Object.assign(e, entrada); else db.diario.push(entrada);
+      save('diario');
+      if (editarId) { cerrarHoja(); toast('Sesión actualizada.'); render(); return; }
+      despuesDeSesion(entrada, pre.stop);
+    };
+  });
+}
+
+function despuesDeSesion(e, stopPulsado) {
+  const o = OBJ_BY[e.objetivoId], p = prog(o.id);
+  const nombre = esc(nombreGato());
+  const fin = () => { cerrarHoja(); go('#/hoy'); };
+  if (e.senales.length || stopPulsado) {
+    const puedeBajar = p.nivelActual > 0;
+    abrirHoja(`<h2>Sesión guardada</h2>
+      <p>Has anotado señales de estrés. Lo recomendado es terminar aquí y, en la próxima sesión, volver un paso atrás.</p>
+      ${fuentesInline(REGLA_STOP.f)}
+      <div class="fila-btn col">
+        ${puedeBajar ? `<button type="button" class="btn btn-prim" id="bBajar">Volver al nivel ${p.nivelActual}: ${esc(o.niveles[p.nivelActual - 1].t)}</button>` : ''}
+        ${o.abandonable ? `<button type="button" class="btn" id="bPausar">Pausar este objetivo</button>` : ''}
+        <button type="button" class="btn" id="bMantener">Mantener el nivel actual</button>
+      </div>`, c => {
+      const b = $('#bBajar', c); if (b) b.onclick = () => { cambiarNivel(o.id, p.nivelActual - 1, 'retroceso'); toast('Nivel ajustado. Más despacio también es avanzar.'); fin(); };
+      const pz = $('#bPausar', c); if (pz) pz.onclick = () => { setProg(o.id, { ...prog(o.id), estado: 'pausa' }); autoActivar(); toast(`${o.t}: en pausa.`); fin(); };
+      $('#bMantener', c).onclick = fin;
+    });
+    return;
+  }
+  if (e.cumpleCriterio && p.estado !== 'completado') {
+    const ultimo = p.nivelActual >= o.niveles.length - 1;
+    abrirHoja(`<h2>Sesión guardada</h2>
+      <p>${ultimo ? `${nombre} cumple el criterio del último nivel. ¿Marcas el objetivo como conseguido?` : `${nombre} cumple el criterio. ¿Pasáis al nivel ${p.nivelActual + 2}: ${esc(o.niveles[p.nivelActual + 1].t)}?`}</p>
+      <p class="ayuda">Si tienes dudas, repite el nivel actual alguna sesión más: no hay prisa.</p>
+      <div class="fila-btn"><button type="button" class="btn btn-prim" id="bSubir">${ultimo ? 'Marcar como conseguido' : 'Subir de nivel'}</button><button type="button" class="btn" id="bNo">Aún no</button></div>`, c => {
+      $('#bSubir', c).onclick = () => {
+        if (ultimo) { completarObj(o.id); toast(`${o.t}: conseguido.`); }
+        else { cambiarNivel(o.id, p.nivelActual + 1, 'subida'); toast(`Nivel ${p.nivelActual + 2} desbloqueado.`); }
+        fin();
+      };
+      $('#bNo', c).onclick = fin;
+    });
+    return;
+  }
+  cerrarHoja(); toast('Sesión guardada.'); go('#/hoy');
+}
+function cambiarNivel(id, n, tipo) {
+  const p = clone(prog(id));
+  p.nivelActual = n; p.hitos.push({ nivel: n, fecha: hoyISO(), tipo, nota: '' });
+  setProg(id, p);
+}
+function completarObj(id) {
+  const o = OBJ_BY[id], p = clone(prog(id));
+  p.estado = 'completado'; p.hitos.push({ nivel: o.niveles.length, fecha: hoyISO(), tipo: 'completado', nota: '' });
+  setProg(id, p); autoActivar();
+}
+
+/* ---------- Diario ---------- */
+let filtroDiario = '';
+function vDiario() {
+  const hoy = hoyISO();
+  const sem = db.diario.filter(e => e.tipo === 'sesion' && diasEntre(e.fecha.slice(0, 10), hoy) < 7);
+  const media = sem.length ? (sem.reduce((a, e) => a + e.valoracion, 0) / sem.length).toFixed(1).replace('.', ',') : null;
+  const lista = db.diario.filter(e => !filtroDiario || e.objetivoId === filtroDiario).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const grupos = {};
+  lista.forEach(e => (grupos[e.fecha.slice(0, 10)] ||= []).push(e));
+  const refN = id => (db.refuerzos.find(r => r.id === id) || {}).nombre;
+  return `<section>
+    <h1>Diario</h1>
+    <p class="estado-dia">Últimos 7 días: ${sem.length} ${sem.length === 1 ? 'sesión' : 'sesiones'}${media ? `, valoración media ${media} de 5` : ''}.</p>
+    <div class="fila-btn"><button type="button" class="btn btn-prim" data-act="registrar">Anotar una sesión</button></div>
+    <div class="filtros"><label>Objetivo<select id="filtroDiario"><option value="">Todos</option>${OBJ.map(o => `<option value="${o.id}" ${filtroDiario === o.id ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select></label></div>
+    ${!lista.length ? `<div class="vacio"><p>Aquí aparecerá cada sesión que anotes: qué ejercicio, cuánto duró y cómo fue.</p></div>` :
+      Object.entries(grupos).map(([dia, es]) => `<h2 class="dia">${esc(fmtDia(dia))}</h2><ul class="entradas">${es.map(e => e.tipo === 'descanso' ? `<li class="entrada descanso-e"><b>Día de descanso</b><button type="button" class="btn-link" data-act="borrarEntrada" data-id="${e.id}">Borrar</button></li>` : (() => {
+        const o = OBJ_BY[e.objetivoId];
+        return `<li class="entrada">
+          <div class="entrada-cab"><b>${esc(o ? o.t : e.objetivoId)}</b><span class="val" aria-label="Valoración ${e.valoracion} de 5">${'●'.repeat(e.valoracion)}<span class="val-off">${'●'.repeat(5 - e.valoracion)}</span></span></div>
+          <small>${o && o.niveles[e.nivel] ? `Nivel ${e.nivel + 1}: ${esc(o.niveles[e.nivel].t)}, ` : ''}${fmtSeg(e.duracionSeg)} min, ${e.fecha.slice(11, 16)}</small>
+          ${e.refuerzos.length ? `<p class="meta-e">Refuerzos: ${e.refuerzos.map(refN).filter(Boolean).map(esc).join(', ')}</p>` : ''}
+          ${e.senales.length ? `<p class="meta-e stop-txt">Señales: ${e.senales.map(id => (SENALES.find(s => s.id === id) || {}).t).filter(Boolean).map(esc).join('; ')}</p>` : ''}
+          ${e.notas ? `<p class="notas-e">${esc(e.notas)}</p>` : ''}
+          <div class="acc-e"><button type="button" class="btn-link" data-act="editarEntrada" data-id="${e.id}">Editar</button><button type="button" class="btn-link" data-act="borrarEntrada" data-id="${e.id}">Borrar</button></div>
+        </li>`;
+      })()).join('')}</ul>`).join('')}
+  </section>`;
+}
+
+/* ---------- Progreso ---------- */
+function statsRef(id) {
+  const es = db.diario.filter(e => e.tipo === 'sesion' && e.refuerzos.includes(id));
+  return { n: es.length, media: es.length ? es.reduce((a, e) => a + e.valoracion, 0) / es.length : null };
+}
+function vProgreso() {
+  const max = db.ajustes.maxObjetivosActivos, nAct = activos().length;
+  const objs = ordenPrio().map(id => OBJ_BY[id]);
+  return `<section>
+    <h1>Progreso</h1>
+    <p class="estado-dia">${nAct} de ${max} objetivos activos. Puedes cambiar el máximo en Ajustes.</p>
+    <ul class="prog-lista">${objs.map(o => {
+      const p = prog(o.id), n = o.niveles.length;
+      const hechos = p.estado === 'completado' ? n : p.nivelActual;
+      const ok = reqCumplido(o);
+      const fechaDe = i => { const h = [...p.hitos].reverse().find(h => (h.tipo === 'subida' || h.tipo === 'completado') && h.nivel === i + 1); return h; };
+      let acc = '';
+      if (p.estado === 'activo') acc = `<button type="button" class="btn-link" data-act="estadoObj" data-id="${o.id}" data-e="pausa">Pausar</button>${o.abandonable ? `<button type="button" class="btn-link" data-act="estadoObj" data-id="${o.id}" data-e="abandonado">Abandonar</button>` : ''}`;
+      else if (p.estado !== 'completado') acc = ok ? `<button type="button" class="btn-link" data-act="estadoObj" data-id="${o.id}" data-e="activo">Activar</button>` : `<span class="ayuda">Requiere: ${reqTexto(o).map(esc).join('; ')}</span>`;
+      return `<li class="prog">
+        <details ${p.estado === 'activo' ? 'open' : ''}>
+          <summary><span class="prog-t"><b>${esc(o.t)}</b><small class="estado estado-${p.estado}">${estadoTxt[p.estado]}</small></span>
+            <span class="barra" aria-label="${hechos} de ${n} niveles">${o.niveles.map((_, i) => `<i class="${i < hechos ? 'on' : i === p.nivelActual && p.estado === 'activo' ? 'cur' : ''}"></i>`).join('')}</span></summary>
+          <ol class="hitos">${o.niveles.map((nv, i) => { const h = fechaDe(i); return `<li class="${h || i < hechos ? 'on' : ''}"><span>${esc(nv.t)}</span>${h ? `<input type="date" value="${h.fecha}" data-hito="${o.id}|${p.hitos.indexOf(h)}" aria-label="Fecha de ${esc(nv.t)}">` : ''}</li>`; }).join('')}</ol>
+          <div class="acc-e">${acc}<a class="btn-link" href="#/ejercicio/${o.id}">Ver ficha</a></div>
+        </details>
+      </li>`;
+    }).join('')}</ul>
+    <h2>Refuerzos</h2>
+    <p class="ayuda">Qué premios funcionan con ${esc(nombreGato())}. La media sale de las sesiones del diario en las que usaste cada uno.</p>
+    ${db.refuerzos.length ? `<ul class="refs">${db.refuerzos.map(r => { const s = statsRef(r.id); return `<li class="ref">
+      <div><b>${esc(r.nombre)}</b><small>${{ comida: 'Comida', juego: 'Juego', interaccion: 'Interacción' }[r.tipo]}${s.n ? `, ${s.n} ${s.n === 1 ? 'sesión' : 'sesiones'}, media ${s.media.toFixed(1).replace('.', ',')}` : ', sin sesiones aún'}</small>${r.notas ? `<p class="notas-e">${esc(r.notas)}</p>` : ''}</div>
+      <select data-refval="${r.id}" aria-label="Valoración de ${esc(r.nombre)}" class="refval refval-${r.valoracion}">${[['funciona', 'Funciona'], ['a-veces', 'A veces'], ['no-funciona', 'No funciona']].map(([v, t]) => `<option value="${v}" ${r.valoracion === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <div class="acc-e"><button type="button" class="btn-link" data-act="editarRef" data-id="${r.id}">Editar</button><button type="button" class="btn-link" data-act="borrarRef" data-id="${r.id}">Borrar</button></div>
+    </li>`; }).join('')}</ul>` : `<div class="vacio"><p>Apunta aquí cada premio que pruebes: pasta para lamer, comida húmeda, una caña, caricias…</p></div>`}
+    <button type="button" class="btn btn-sec btn-ancho" data-act="nuevoRef">Añadir refuerzo</button>
+    ${fuentesInline(['catpaws', 'aafp'])}
+  </section>`;
+}
+function hojaRef(id) {
+  const r = id ? db.refuerzos.find(x => x.id === id) : { nombre: '', tipo: 'comida', valoracion: 'funciona', notas: '' };
+  abrirHoja(`<h2>${id ? 'Editar refuerzo' : 'Nuevo refuerzo'}</h2>
+    <form id="fRef" class="form">
+      <label>Nombre<input name="nombre" required maxlength="60" value="${esc(r.nombre)}" placeholder="Pasta de pollo en tubo"></label>
+      <fieldset><legend>Tipo</legend><div class="seg">${[['comida', 'Comida'], ['juego', 'Juego'], ['interaccion', 'Interacción']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}" ${r.tipo === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+      <fieldset><legend>¿Funciona?</legend><div class="seg">${[['funciona', 'Funciona'], ['a-veces', 'A veces'], ['no-funciona', 'No funciona']].map(([v, t]) => `<label><input type="radio" name="val" value="${v}" ${r.valoracion === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+      <label>Notas<textarea name="notas" rows="2" maxlength="300">${esc(r.notas)}</textarea></label>
+      <button class="btn btn-prim btn-ancho">${id ? 'Guardar cambios' : 'Añadir refuerzo'}</button>
+    </form>`, c => {
+    $('#fRef', c).onsubmit = e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const datos = { nombre: fd.get('nombre').trim(), tipo: fd.get('tipo'), valoracion: fd.get('val'), notas: fd.get('notas').trim() };
+      if (id) Object.assign(r, datos); else db.refuerzos.push({ id: uid(), ...datos });
+      save('refuerzos'); cerrarHoja(); render();
+    };
+  });
+}
+
+/* ---------- Más ---------- */
+function vMas() {
+  const ult = db.meta.ultimaExportacion;
+  const viejo = !ult || diasEntre(ult.slice(0, 10), hoyISO()) > 30;
+  const it = (h, t, d) => `<li><a href="${h}" class="mas-it"><b>${t}</b><small>${d}</small></a></li>`;
+  return `<section>
+    <h1>Más</h1>
+    <ul class="mas-lista">
+      ${it('#/compra', 'Lista de la compra', `${db.compra.filter(c => !c.comprado).length} pendientes de ${db.compra.length}`)}
+      ${it('#/recordatorios', 'Recordatorios', 'Añádelos a tu calendario')}
+      ${it('#/copia', 'Copia de seguridad', ult ? `Última: ${fmtFecha(ult)}${viejo ? '. Conviene hacer otra.' : ''}` : 'Aún no has hecho ninguna')}
+      ${it('#/fuentes', 'Fuentes', `${Object.keys(FUENTES).length} referencias citadas`)}
+      ${it('#/ajustes', 'Ajustes', 'Perfil, duración y sesiones al día')}
+      ${it('#/avisos', 'Avisos', 'El ritmo del gato, el veterinario y los niveles de evidencia')}
+    </ul>
+  </section>`;
+}
+
+/* ---------- Compra ---------- */
+let ocultarComprados = false;
+function vCompra() {
+  const total = db.compra.length, hechos = db.compra.filter(c => c.comprado).length;
+  return `<section>
+    <a href="#/mas" class="volver">Más</a>
+    <h1>Lista de la compra</h1>
+    <p class="estado-dia">${total ? `${hechos} de ${total} comprados.` : 'La lista está vacía.'}</p>
+    <div class="fila-btn">
+      <button type="button" class="btn btn-prim" data-act="nuevoItem">Añadir ítem</button>
+      ${total ? `<label class="toggle"><input type="checkbox" id="ocultarC" ${ocultarComprados ? 'checked' : ''}><span>Ocultar comprados</span></label>` : ''}
+    </div>
+    ${!total ? `<div class="vacio"><p>Añade lo que necesitas para la llegada de ${esc(nombreGato())}, o carga el kit sugerido con fuentes.</p><button type="button" class="btn btn-sec" data-act="cargarKit">Cargar kit sugerido</button></div>` : ''}
+    ${Object.entries(CATS).map(([c, nom]) => {
+      const items = db.compra.filter(i => i.categoria === c).sort((a, b) => a.orden - b.orden);
+      if (!items.length) return '';
+      const vis = items.filter(i => !(ocultarComprados && i.comprado));
+      return `<details class="cat" open><summary><b>${nom}</b><small>${items.filter(i => i.comprado).length}/${items.length}</small></summary>
+        <ul class="compra" data-cat="${c}">${vis.map(i => {
+          const k = i.sugeridoId && KIT.find(x => x.id === i.sugeridoId);
+          return `<li data-id="${i.id}" data-cat="${c}" class="${i.comprado ? 'comprado' : ''}">
+            <button type="button" class="asa" aria-label="Arrastrar para reordenar">⠿</button>
+            <label class="item"><input type="checkbox" data-act="toggleItem" data-id="${i.id}" ${i.comprado ? 'checked' : ''}>
+              <span><b>${esc(i.texto)}</b>${i.nota ? `<small>${esc(i.nota)}</small>` : ''}${k ? `<button type="button" class="btn-link btn-fuente" data-act="fuenteItem" data-id="${k.id}">Fuente</button>` : ''}${i.comprado && i.fechaComprado ? `<small>Comprado el ${fmtFecha(i.fechaComprado)}</small>` : ''}</span></label>
+            <div class="item-acc">
+              <button type="button" class="ico" data-act="moverItem" data-id="${i.id}" data-dir="-1" aria-label="Subir">↑</button>
+              <button type="button" class="ico" data-act="moverItem" data-id="${i.id}" data-dir="1" aria-label="Bajar">↓</button>
+              <button type="button" class="ico" data-act="borrarItem" data-id="${i.id}" aria-label="Borrar">✕</button>
+            </div></li>`;
+        }).join('')}</ul></details>`;
+    }).join('')}
+  </section>`;
+}
+function hojaItem() {
+  abrirHoja(`<h2>Añadir a la lista</h2>
+    <form id="fItem" class="form">
+      <label>Qué necesitas<input name="t" required maxlength="80" placeholder="Fuente de agua"></label>
+      <fieldset><legend>Categoría</legend><div class="seg seg-wrap">${Object.entries(CATS).map(([v, t], i) => `<label><input type="radio" name="c" value="${v}" ${i === 0 ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+      <label>Nota (opcional)<input name="n" maxlength="120"></label>
+      <button class="btn btn-prim btn-ancho">Añadir</button>
+    </form>`, c => {
+    $('#fItem', c).onsubmit = e => {
+      e.preventDefault(); const fd = new FormData(e.target); const cat = fd.get('c');
+      const orden = Math.max(-1, ...db.compra.filter(i => i.categoria === cat).map(i => i.orden)) + 1;
+      db.compra.push({ id: uid(), texto: fd.get('t').trim(), categoria: cat, comprado: false, fechaComprado: null, orden, sugeridoId: null, nota: fd.get('n').trim() });
+      save('compra'); cerrarHoja(); render(); toast('Añadido a la lista.');
+    };
+  });
+}
+
+/* ---------- Fuentes ---------- */
+function vFuentes() {
+  const por = {};
+  Object.entries(FUENTES).forEach(([id, f]) => (por[f.tipo] ||= []).push(f));
+  return `<section>
+    <a href="#/mas" class="volver">Más</a>
+    <h1>Fuentes</h1>
+    <p class="lead">Todo el contenido de Katt se ha sacado de estas fuentes y se ha parafraseado. Cada ficha indica qué fuente respalda cada paso.</p>
+    ${Object.entries(TIPOS_FUENTE).filter(([k]) => por[k]).map(([k, t]) => `<h2>${t}</h2><ul class="biblio">${por[k].map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a><small>${esc(f.o)}</small></li>`).join('')}</ul>`).join('')}
+    <h2>Lagunas conocidas</h2>
+    <p>No se han encontrado fuentes de organizaciones para: entrenar la tolerancia al agua o a pasar junto a lagos, subirse al hombro, “quieto”, el lamido de nariz como señal de estrés, pasos intermedios por el pasillo o la escalera, vuelos en cabina, viajes en autocaravana ni estancias largas con otros cuidadores.</p>
+  </section>`;
+}
+
+/* ---------- Recordatorios ---------- */
+function vRecordatorios() {
+  const hs = db.ajustes.horasRecordatorio;
+  return `<section>
+    <a href="#/mas" class="volver">Más</a>
+    <h1>Recordatorios</h1>
+    <p class="lead">Katt crea eventos diarios con alarma para tu calendario. Es la forma fiable de recibir avisos en iPhone.</p>
+    <form id="fHoras" class="form">
+      <fieldset><legend>Horas</legend>
+        <div class="horas">${hs.map((h, i) => `<span class="hora"><input type="time" name="h" value="${h}" aria-label="Hora ${i + 1}"><button type="button" class="ico" data-act="quitarHora" data-i="${i}" aria-label="Quitar hora" ${hs.length < 2 ? 'disabled' : ''}>✕</button></span>`).join('')}</div>
+        ${hs.length < 4 ? `<button type="button" class="btn-link" data-act="anadirHora">Añadir otra hora</button>` : ''}
+      </fieldset>
+      <button class="btn btn-prim btn-ancho">Descargar recordatorios para el calendario</button>
+    </form>
+    <h2>Cómo añadirlos</h2>
+    <ol class="pasos">
+      <li>Pulsa el botón: se descarga un archivo <b>katt-recordatorios.ics</b>.</li>
+      <li>En iPhone, ábrelo y elige “Añadir todo” al calendario. En Android, ábrelo con Google Calendar.</li>
+      <li>Si cambias las horas, borra los eventos antiguos del calendario y descarga el archivo de nuevo.</li>
+    </ol>
+    <p class="ayuda">Si desde la app instalada no se abre, abre Katt en Safari y descárgalo desde ahí.</p>
+    <h2>Por qué no hay notificaciones en la app</h2>
+    <p>Las notificaciones push en iPhone (iOS 16.4 o posterior, con la app instalada) necesitan un servidor que las envíe, y Katt vive en GitHub Pages sin servidor. Programar avisos locales tampoco funciona: los navegadores no lo permiten, e iOS detiene las apps web en cuanto sales de ellas. El calendario, en cambio, avisa siempre.</p>
+    <p>Dentro de Katt tienes el botón de la sesión de hoy y tu racha en la pantalla Hoy.</p>
+  </section>`;
+}
+function generarICS() {
+  const n = nombreGato().replace(/[\\;,]/g, m => '\\' + m);
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ymd = fechaLocal(now).replace(/-/g, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Katt//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  db.ajustes.horasRecordatorio.forEach((h, i) => {
+    const [hh, mm] = h.split(':').map(Number);
+    const fin = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm + 5);
+    L.push('BEGIN:VEVENT', `UID:katt-${ymd}-${i}-${hh}${pad(mm)}@katt`, `DTSTAMP:${stamp}`,
+      `DTSTART:${ymd}T${pad(hh)}${pad(mm)}00`, `DTEND:${fechaLocal(fin).replace(/-/g, '')}T${pad(fin.getHours())}${pad(fin.getMinutes())}00`,
+      'RRULE:FREQ=DAILY', `SUMMARY:Sesión con ${n}`, 'DESCRIPTION:2–3 minutos. Abre Katt para ver la sesión de hoy.',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:Sesión con ${n}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  descargar(new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), 'katt-recordatorios.ics');
+}
+function descargar(blob, nombre) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- Copia de seguridad ---------- */
+function vCopia() {
+  const ult = db.meta.ultimaExportacion;
+  return `<section>
+    <a href="#/mas" class="volver">Más</a>
+    <h1>Copia de seguridad</h1>
+    <p class="lead">Tus datos solo viven en este navegador. Si cambias de móvil o borras los datos de Safari, se pierden. Exporta una copia de vez en cuando.</p>
+    <p class="estado-dia">${ult ? `Última copia: ${fmtFecha(ult)}.` : 'Aún no has hecho ninguna copia.'}</p>
+    <button type="button" class="btn btn-prim btn-ancho" data-act="exportar">Exportar copia</button>
+    <h2>Restaurar</h2>
+    <p>Elige un archivo de copia de Katt (.json). Sustituirá todos los datos actuales.</p>
+    <label class="btn btn-ancho btn-archivo">Elegir archivo<input type="file" id="fImport" accept="application/json,.json" hidden></label>
+  </section>`;
+}
+async function exportar() {
+  const data = { app: 'katt', schemaVersion: 1, exportadoEn: new Date().toISOString(), datos: {} };
+  db.meta.ultimaExportacion = data.exportadoEn;
+  KEYS.forEach(k => data.datos[k] = db[k]);
+  const nombre = `katt-copia-${hoyISO()}.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  try {
+    const file = new File([blob], nombre, { type: 'application/json' });
+    if (tactil && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Copia de Katt' });
+    } else descargar(blob, nombre);
+    save('meta'); toast('Copia exportada.'); render();
+  } catch (e) { if (e.name !== 'AbortError') { descargar(blob, nombre); save('meta'); render(); } }
+}
+function importar(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    let d;
+    try { d = JSON.parse(r.result); } catch { return toast('Ese archivo no es una copia válida de Katt.'); }
+    if (!d || d.app !== 'katt' || !d.datos || typeof d.schemaVersion !== 'number') return toast('Ese archivo no es una copia de Katt.');
+    if (d.schemaVersion > 1) return toast('La copia es de una versión más nueva de Katt. Actualiza la app primero.');
+    const x = d.datos;
+    const ses = (x.diario || []).filter(e => e.tipo === 'sesion').length;
+    confirmar('Restaurar copia', `Copia del ${fmtFecha(d.exportadoEn)}${x.perfil ? ` de ${x.perfil.nombre}` : ''}: ${ses} sesiones, ${(x.refuerzos || []).length} refuerzos y ${(x.compra || []).length} ítems de compra. Sustituirá todos los datos actuales.`, 'Restaurar', () => {
+      KEYS.forEach(k => { db[k] = x[k] ?? clone(DEF[k]); });
+      db.meta = { ...DEF.meta, ...db.meta, avisoAceptado: true };
+      db.ajustes = { ...DEF.ajustes, ...db.ajustes };
+      save(...KEYS); toast('Copia restaurada.'); go('#/hoy');
+    }, true);
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Ajustes ---------- */
+function vAjustes() {
+  const a = db.ajustes, p = db.perfil;
+  return `<section>
+    <a href="#/mas" class="volver">Más</a>
+    <h1>Ajustes</h1>
+    <form id="fAjustes" class="form">
+      <fieldset><legend>Tu gato</legend>
+        <label>Nombre<input name="nombre" required maxlength="30" value="${esc(p.nombre)}"></label>
+        <label>Edad al empezar (meses)<input name="edad" type="number" min="1" max="300" value="${p.edadMesesAlInicio ?? ''}"></label>
+        <label>Fecha de inicio<input name="inicio" type="date" value="${p.fechaInicio}"></label>
+      </fieldset>
+      <fieldset><legend>Duración de cada sesión</legend>
+        <div class="seg">${[[120, '2 min'], [180, '3 min']].concat(a.permitirCinco ? [[300, '5 min']] : []).map(([v, t]) => `<label><input type="radio" name="dur" value="${v}" ${a.duracionSesionSeg === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+        <label class="toggle"><input type="checkbox" name="cinco" ${a.permitirCinco ? 'checked' : ''}><span>Permitir sesiones de 5 minutos</span></label>
+        <p class="ayuda">Las organizaciones recomiendan 2–3 minutos. Los 5 minutos solo los respalda Kogan et al. (2017).</p>
+      </fieldset>
+      <fieldset><legend>Sesiones al día</legend><div class="seg">${[1, 2, 3].map(n => `<label><input type="radio" name="ses" value="${n}" ${a.sesionesPorDia === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
+      <fieldset><legend>Objetivos activos a la vez</legend><div class="seg">${[1, 2, 3].map(n => `<label><input type="radio" name="max" value="${n}" ${a.maxObjetivosActivos === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+        <p class="ayuda">Es una regla de Katt, no de las fuentes: con sesiones tan cortas, pocos objetivos a la vez dan más foco.</p></fieldset>
+      <button class="btn btn-prim btn-ancho">Guardar ajustes</button>
+    </form>
+    <h2>Borrar todo</h2>
+    <p>Elimina el perfil, el diario, el progreso y la lista de la compra de este navegador. Exporta antes una copia si quieres conservarlos.</p>
+    <button type="button" class="btn btn-peligro" data-act="borrarTodo">Borrar todos los datos</button>
+  </section>`;
+}
+
+function vAvisos() {
+  return `<section>
+    <a href="#/mas" class="volver">Más</a>
+    <h1>Avisos</h1>
+    <div class="nota-caja"><p>${esc(AVISO_TXT)}</p></div>
+    <h2>Niveles de evidencia</h2>
+    <ul class="ev-lista">${Object.entries(EVID).map(([k, v]) => `<li>${evPill(k)}<span>${esc(v.d)}</span></li>`).join('')}</ul>
+    <h2>Pasear con arnés</h2>
+    <p>${esc(OBJ_BY.paseo.aviso)}</p>
+    <h2>Sobre Katt</h2>
+    <p>Katt es una app personal sin servidor: todos tus datos se guardan solo en este navegador. Funciona sin conexión una vez instalada.</p>
+  </section>`;
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+const ACT = {
+  cerrarHoja,
+  aceptarAviso() { db.meta.avisoAceptado = true; save('meta'); render(); },
+  obAtras() { ob.paso--; render(); },
+  obSeguir() { ob.paso++; render(); },
+  obPrio(b) { const id = b.dataset.id, k = ob.prio.indexOf(id); k >= 0 ? ob.prio.splice(k, 1) : ob.prio.push(id); render(); },
+  descanso() { db.diario.push({ id: uid(), fecha: ahoraLocal(), tipo: 'descanso', notas: '' }); save('diario'); render(); },
+  quitarDescanso() { const d = descansoHoy(); db.diario = db.diario.filter(e => e !== d); save('diario'); render(); },
+  estadoObj(b) {
+    const id = b.dataset.id, e = b.dataset.e, p = prog(id);
+    if (e === 'activo' && activos().length >= db.ajustes.maxObjetivosActivos)
+      return toast(`Ya tienes ${db.ajustes.maxObjetivosActivos} objetivos activos. Pausa uno o sube el máximo en Ajustes.`);
+    if (e === 'activo' && id === 'paseo' && !db.ajustes.exteriorAvisoVisto) {
+      return confirmar('Antes de activar los paseos', OBJ_BY.paseo.aviso, 'Entendido, activar', () => { db.ajustes.exteriorAvisoVisto = true; save('ajustes'); setProg(id, { ...p, estado: 'activo' }); render(); });
+    }
+    setProg(id, { ...p, estado: e });
+    if (e !== 'activo') autoActivar();
+    render();
+  },
+  stop: hojaStop,
+  terminarSesion() { pausarT(); abrirRegistro({ objetivoId: T.id, duracionSeg: durUsada() }); },
+  registrar() { abrirRegistro(); },
+  editarEntrada(b) { abrirRegistro({}, b.dataset.id); },
+  borrarEntrada(b) {
+    const i = db.diario.findIndex(e => e.id === b.dataset.id); if (i < 0) return;
+    const [quitada] = db.diario.splice(i, 1); save('diario'); render();
+    toast('Entrada borrada.', { t: 'Deshacer', fn: () => { db.diario.push(quitada); save('diario'); render(); } });
+  },
+  nuevoRef() { hojaRef(); },
+  editarRef(b) { hojaRef(b.dataset.id); },
+  borrarRef(b) {
+    const r = db.refuerzos.find(x => x.id === b.dataset.id);
+    confirmar('Borrar refuerzo', `Se borrará “${r.nombre}”. Las sesiones del diario no se modifican.`, 'Borrar', () => { db.refuerzos = db.refuerzos.filter(x => x !== r); save('refuerzos'); render(); }, true);
+  },
+  nuevoItem() { hojaItem(); },
+  cargarKit() { db.compra = KIT.map((k, i) => ({ id: uid(), texto: k.t, categoria: k.c, comprado: false, fechaComprado: null, orden: i, sugeridoId: k.id, nota: k.n })); save('compra'); render(); },
+  toggleItem(b) {
+    const it = db.compra.find(i => i.id === b.dataset.id);
+    it.comprado = b.checked; it.fechaComprado = b.checked ? hoyISO() : null; save('compra');
+    setTimeout(render, 150);
+  },
+  moverItem(b) {
+    const it = db.compra.find(i => i.id === b.dataset.id);
+    const lista = db.compra.filter(i => i.categoria === it.categoria).sort((a, c) => a.orden - c.orden);
+    const k = lista.indexOf(it), j = k + +b.dataset.dir;
+    if (j < 0 || j >= lista.length) return;
+    [lista[k], lista[j]] = [lista[j], lista[k]];
+    lista.forEach((x, n) => x.orden = n); save('compra'); render();
+    const nb = $(`[data-act=moverItem][data-id="${it.id}"][data-dir="${b.dataset.dir}"]`); nb && nb.focus();
+  },
+  borrarItem(b) {
+    const i = db.compra.findIndex(x => x.id === b.dataset.id);
+    const [q] = db.compra.splice(i, 1); save('compra'); render();
+    toast(`“${q.texto}” borrado.`, { t: 'Deshacer', fn: () => { db.compra.push(q); save('compra'); render(); } });
+  },
+  fuenteItem(b) {
+    const k = KIT.find(x => x.id === b.dataset.id);
+    abrirHoja(`<h2>${esc(k.t)}</h2>${k.n ? `<p>${esc(k.n)}</p>` : ''}<h3>Fuentes</h3><ul class="biblio">${k.f.map(id => { const f = FUENTES[id]; return `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a><small>${esc(f.o)}</small></li>`; }).join('')}</ul>`);
+  },
+  anadirHora() { db.ajustes.horasRecordatorio.push('13:00'); save('ajustes'); render(); },
+  quitarHora(b) { db.ajustes.horasRecordatorio.splice(+b.dataset.i, 1); save('ajustes'); render(); },
+  exportar,
+  borrarTodo() {
+    confirmar('Borrar todos los datos', 'Esto no se puede deshacer. Se borrarán el perfil, el diario, el progreso, los refuerzos y la lista de la compra.', 'Borrar todo', () => {
+      KEYS.forEach(k => localStorage.removeItem(P + k)); load(); db.meta.avisoAceptado = true; save('meta'); go('#/');
+    }, true);
+  }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || !ACT[b.dataset.act]) return;
+  if (b.tagName === 'INPUT') return; // los checkbox se gestionan en change
+  e.preventDefault();
+  ACT[b.dataset.act](b, e);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('input[data-act=toggleItem]')) return ACT.toggleItem(t);
+  if (t.name === 'nivel' && t.closest('#obForm')) { $('#obConoce').hidden = t.value !== 'conoce'; return; }
+  if (t.dataset.filtro) { filtro[t.dataset.filtro] = t.value; render(); return; }
+  if (t.id === 'filtroDiario') { filtroDiario = t.value; render(); return; }
+  if (t.id === 'ocultarC') { ocultarComprados = t.checked; render(); return; }
+  if (t.id === 'fImport' && t.files[0]) { importar(t.files[0]); t.value = ''; return; }
+  if (t.dataset.refval) { const r = db.refuerzos.find(x => x.id === t.dataset.refval); r.valoracion = t.value; save('refuerzos'); t.className = 'refval refval-' + t.value; return; }
+  if (t.dataset.hito) { const [id, i] = t.dataset.hito.split('|'); const p = clone(prog(id)); if (p.hitos[+i] && t.value) { p.hitos[+i].fecha = t.value; setProg(id, p); toast('Fecha actualizada.'); } return; }
+  if (t.name === 'cinco' && t.closest('#fAjustes')) {
+    db.ajustes.permitirCinco = t.checked;
+    if (!t.checked && db.ajustes.duracionSesionSeg === 300) db.ajustes.duracionSesionSeg = 180;
+    save('ajustes'); render();
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (f.id === 'obForm') return obSubmit(e);
+  if (f.id === 'fHoras') {
+    e.preventDefault();
+    db.ajustes.horasRecordatorio = new FormData(f).getAll('h').filter(Boolean);
+    save('ajustes'); generarICS(); return;
+  }
+  if (f.id === 'fAjustes') {
+    e.preventDefault(); const fd = new FormData(f);
+    db.perfil.nombre = fd.get('nombre').trim(); db.perfil.edadMesesAlInicio = +fd.get('edad') || null;
+    if (fd.get('inicio')) db.perfil.fechaInicio = fd.get('inicio');
+    db.ajustes.duracionSesionSeg = +fd.get('dur') || 180; db.ajustes.sesionesPorDia = +fd.get('ses');
+    const maxAnt = db.ajustes.maxObjetivosActivos; db.ajustes.maxObjetivosActivos = +fd.get('max');
+    save('perfil', 'ajustes');
+    const act = activos();
+    if (act.length > db.ajustes.maxObjetivosActivos) {
+      act.slice(db.ajustes.maxObjetivosActivos).forEach(id => setProg(id, { ...prog(id), estado: 'pausa' }));
+      toast('Ajustes guardados. Algunos objetivos han pasado a pausa.');
+    } else { if (db.ajustes.maxObjetivosActivos > maxAnt) autoActivar(); toast('Ajustes guardados.'); }
+    render();
+  }
+});
+
+/* Arrastrar para reordenar la lista de la compra */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.asa'); if (!h) return;
+  const li = h.closest('li'); drag = { li };
+  li.classList.add('arrastrando'); h.setPointerCapture(e.pointerId); e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const li = el && el.closest('li[data-cat]');
+  if (li && li !== drag.li && li.dataset.cat === drag.li.dataset.cat) {
+    const r = li.getBoundingClientRect();
+    li.parentNode.insertBefore(drag.li, e.clientY > r.top + r.height / 2 ? li.nextSibling : li);
+  }
+});
+const soltar = () => {
+  if (!drag) return;
+  drag.li.classList.remove('arrastrando');
+  const cat = drag.li.dataset.cat;
+  const vis = [...drag.li.parentNode.querySelectorAll('li[data-id]')].map(x => x.dataset.id);
+  const todos = db.compra.filter(i => i.categoria === cat).sort((a, b) => a.orden - b.orden);
+  const ocultos = todos.filter(i => !vis.includes(i.id));
+  [...vis.map(id => todos.find(i => i.id === id)), ...ocultos].forEach((it, n) => it.orden = n);
+  save('compra'); drag = null;
+};
+document.addEventListener('pointerup', soltar);
+document.addEventListener('pointercancel', soltar);
+
+/* ---------- Arranque ---------- */
+load();
+if (db.perfil) autoActivar();
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const habiaSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      nw && nw.addEventListener('statechange', () => {
+        if (nw.state === 'activated' && habiaSW) toast('Hay una versión nueva de Katt.', { t: 'Recargar', fn: () => location.reload() });
+      });
+    });
+  }).catch(() => { });
+}
+
+</script>
+</body>
+</html>
